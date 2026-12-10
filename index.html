@@ -188,7 +188,7 @@ h2.big em{font-family:var(--serif);font-weight:400;text-transform:none;color:var
 .replay{display:none;margin-top:16px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:10px 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.replay.show{display:inline-block}
 .rdots{display:flex;gap:8px;margin-top:18px}.rdots i{width:26px;height:3px;border-radius:2px;background:var(--line);transition:background .4s}.rdots i.on{background:var(--lime)}
 @media(max-width:760px){.rpanel{top:auto;bottom:28px;transform:none;width:auto;right:var(--pad)}.rpanel h2{font-size:30px;margin-bottom:14px}.stages{min-height:150px}.route .shade{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 85%,transparent) 40%,transparent 62%),linear-gradient(180deg,var(--bg),transparent 14%)}.rmeta{margin-top:14px}}
-@media (prefers-reduced-motion:reduce){.route{height:auto;min-height:100svh}.stage{position:relative;opacity:1;transform:none;margin-bottom:18px}.stages{min-height:0}}
+
 
 /* journey (horizontal) */
 .journey{overflow:hidden;background:var(--bg2)}
@@ -595,9 +595,11 @@ const FACE=(()=>{
   function rgb(h){h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
   function layout(){
     const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);
-    const mob=W<760, bw=mob?W*.58:Math.min(Math.max(W*.28,250),480), bh=bw*img.naturalHeight/img.naturalWidth;
-    box={w:bw,h:bh,x:mob?W-bw-W*.04:W-bw-W*.06,y:mob?78:Math.max(80,H*.08)};
-    cols=mob?40:56;cell=bw/cols;rows=Math.round(bh/cell);
+    const mob=W<760, ar=img.naturalHeight/img.naturalWidth, top=mob?74:Math.max(76,H*.08);
+    const nameTop=$('.hero h1').getBoundingClientRect().top-r.top, avail=Math.max(160,nameTop-top-(mob?18:26));
+    let bw=mob?W*.7:Math.min(Math.max(W*.28,250),480);if(bw*ar>avail)bw=avail/ar;const bh=bw*ar;
+    box={w:bw,h:bh,x:mob?(W-bw)/2+W*.08:W-bw-W*.07,y:top};
+    cols=mob?42:56;cell=bw/cols;rows=Math.round(bh/cell);
     cap.style.left=(box.x+12)+'px';cap.style.top=(box.y+box.h-14)+'px';
   }
   function build(){
@@ -661,17 +663,17 @@ const FACE=(()=>{
       const ddx=x-mx,ddy=y-my,dd=ddx*ddx+ddy*ddy;if(dd<6400){const f=(1-Math.sqrt(dd)/80)*18;p.ox+=(ddx/(Math.sqrt(dd)+1)*f-p.ox)*.2;p.oy+=(ddy/(Math.sqrt(dd)+1)*f-p.oy)*.2}else{p.ox*=.9;p.oy*=.9}
       const sp=sprites[p.ch];g.globalAlpha=al;g.drawImage(sp.c,x+p.ox-sp.z/2,y+p.oy-sp.z/2,sp.z,sp.z)}
     g.globalAlpha=1;
-    if(!RM&&heroOn)requestAnimationFrame(frame);else sleeping=true;
+    if(heroOn)requestAnimationFrame(frame);else sleeping=true;
   }
   function start(){layout();build();t0=performance.now();cap.style.opacity=1;
-    if(RM){t0=performance.now()-((ST.fill+ST.gather)*1000+10);frame(performance.now());return}
+    if(RM)t0=performance.now()-((ST.fill+ST.gather)*1000+10);
     requestAnimationFrame(frame)}
   const go=()=>{if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start,{once:true})};
   addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top},{passive:true});
   addEventListener('pointerleave',()=>{mx=my=-999});
   let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;if(!ready)return;layout();build();if(RM)frame(performance.now())});
   setInterval(()=>{capRead.textContent=capRead.textContent.slice(1)+L[(Math.random()*4)|0]},180);
-  return{wake:()=>{if(sleeping&&ready&&!RM){sleeping=false;requestAnimationFrame(frame)}},go,rebuild:()=>{if(ready){build();if(RM)frame(performance.now())}}};
+  return{wake:()=>{if(sleeping&&ready){sleeping=false;requestAnimationFrame(frame)}},go,rebuild:()=>{if(ready){build();if(RM)frame(performance.now())}}};
 })();
 document.fonts&&document.fonts.ready.then(()=>FACE.rebuild());
 
@@ -786,14 +788,14 @@ gsap.from('.contact h2 em',{opacity:0,y:60,rotate:6,duration:1.4,ease:'expo.out'
       const on={0:['th','bkk'],1:['au','syd'],2:['th','bkk'],3:['sg','sin']}[stage];
       for(const k in hl)hl[k].classList.toggle('on',k===on[0]);for(const k in cities)cities[k].classList.toggle('on',k===on[1]);}
   }
-  if(RM){const w=VB().wide;Object.assign(st,{vx:w[0],vy:w[1],vw:w[2],vh:w[3],a:1,b:1,c:1});render();gsap.set(stages,{opacity:1,y:0});addEventListener('resize',render);return}
-  const AUTO=TOUCH||innerWidth<761;
+  const AUTO=RM||TOUCH||innerWidth<761;
   const tl=AUTO?gsap.timeline({paused:true,defaults:{ease:'power2.inOut'},onUpdate:render,onComplete:()=>replay.classList.add('show')})
     :gsap.timeline({defaults:{ease:'power2.inOut'},onUpdate:render,scrollTrigger:{trigger:sec,start:'top top',end:'+=420%',pin:true,anticipatePin:1,scrub:1,invalidateOnRefresh:true,onRefresh:render}});
   const replay=$('#route .replay');
   if(AUTO){let played=false;
-    new IntersectionObserver(e=>{if(e[0].isIntersecting&&!played){played=true;tl.timeScale(1.05).restart()}},{threshold:.45}).observe(sec);
-    replay.addEventListener('click',()=>{replay.classList.remove('show');tl.restart()});}
+    if(RM){replay.textContent='▶ Play route';replay.classList.add('show')}
+    else new IntersectionObserver(e=>{if(e[0].isIntersecting&&!played){played=true;tl.timeScale(1.05).restart()}},{threshold:.45}).observe(sec);
+    replay.addEventListener('click',()=>{replay.classList.remove('show');replay.textContent='↻ Replay route';tl.restart()});}
   tl.to(st,{duration:.6})
     .to(st,{...V('wide'),duration:1.2})
     .to(st,{a:1,duration:2.2,ease:'power1.inOut'},'-=.6')
