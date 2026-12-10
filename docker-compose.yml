@@ -1,0 +1,14 @@
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    command: >
+      sh -c "wget -qO /usr/share/nginx/html/index.html https://raw.githubusercontent.com/sommon4/sommon-cloud/main/index.html
+      && exec nginx -g 'daemon off;'"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sommon-cv.rule: "Host(`sommon.cloud`) || Host(`www.sommon.cloud`)"
+      traefik.http.routers.sommon-cv.entrypoints: "websecure"
+      traefik.http.routers.sommon-cv.tls: "true"
+      traefik.http.routers.sommon-cv.tls.certresolver: "letsencrypt"
+      traefik.http.services.sommon-cv.loadbalancer.server.port: "80"
