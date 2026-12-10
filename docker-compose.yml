@@ -3,7 +3,7 @@ services:
     image: nginx:alpine
     restart: unless-stopped
     command: >
-      sh -c "wget -qO /usr/share/nginx/html/index.html https://raw.githubusercontent.com/sommon4/sommon-cloud/main/index.html?nocache=$$(date +%s)
+      sh -c "wget -qO /usr/share/nginx/html/index.html --header='Accept: application/vnd.github.raw' https://api.github.com/repos/sommon4/sommon-cloud/contents/index.html
       && exec nginx -g 'daemon off;'"
     labels:
       traefik.enable: "true"
