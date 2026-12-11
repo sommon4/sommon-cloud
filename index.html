@@ -780,7 +780,17 @@ gsap.from('.contact h2 em',{opacity:0,y:60,rotate:6,duration:1.4,ease:'expo.out'
   const legs=[$('#leg1'),$('#leg2'),$('#leg3')],stages=$$('#route .stage'),dots=$$('#route .rdots i'),km=$('#route .km');
   const cities=Object.fromEntries($$('#route .city').map(e=>[e.dataset.c,e])),plane=$('#route .plane');
   const hl={th:$('#hl-th'),au:$('#hl-au'),sg:$('#hl-sg')};
-  const VB=()=>matchMedia('(max-width:760px)').matches?{th:[75,110,260,565],wide:[120,0,900,1960],sea:[100,170,230,500],sg:[160,330,150,330]}:{th:[-149,122,520,325],wide:[-561,68,1670,1044],sea:[-87,207,440,275],sg:[57,346,260,162]};
+  const KX=1000/76,MERC=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360)),YT=MERC(32);
+  const PJ=(lon,lat)=>[(lon-86)*KX,(YT-MERC(lat))*180/Math.PI*KX];
+  const AREAS={th:[[97,20.6],[106,5.4]],wide:[[97,21],[154,-38.5]],sea:[[97.5,15],[106.5,0]],sg:[[100,6.5],[106,-1]]};
+  /* fit each area into the free part of the screen (right side on desktop, above the text panel on phones), whatever the screen shape */
+  const VB=()=>{const r=sec.getBoundingClientRect(),W=r.width||innerWidth,H=r.height||innerHeight,mob=W<761;
+    const pt=$('#route .rpanel').getBoundingClientRect().top-r.top;
+    const T=mob?[W*.05,80,W-88,Math.max(220,pt-12)]:[W*.44,H*.1,W*.96,H*.92];const out={};
+    for(const k in AREAS){const [p0,p1]=AREAS[k].map(q=>PJ(...q)),bw=p1[0]-p0[0],bh=p1[1]-p0[1];
+      const sc=Math.min((T[2]-T[0])/bw,(T[3]-T[1])/bh);
+      out[k]=[p0[0]-(T[0]+((T[2]-T[0])-bw*sc)/2)/sc,p0[1]-(T[1]+((T[3]-T[1])-bh*sc)/2)/sc,W/sc,H/sc]}
+    return out};
   const V=(k)=>{const v=VB()[k];return{vx:()=>VB()[k][0],vy:()=>VB()[k][1],vw:()=>VB()[k][2],vh:()=>VB()[k][3]}};
   const st={vx:VB().th[0],vy:VB().th[1],vw:VB().th[2],vh:VB().th[3],a:0,b:0,c:0};
   const LEN=[7536,7536,1426];let cur=-1;const PL=legs.map(l=>{const L=l.getTotalLength();l.style.strokeDasharray=L+' '+L;l.style.strokeDashoffset=L;return L});
