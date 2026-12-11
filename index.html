@@ -79,7 +79,14 @@ nav ul{align-items:center}
 [data-theme=light] .theme-t::after{transform:translateX(24px)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 [data-theme=light] nav{mix-blend-mode:normal;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-@media(max-width:760px){.hero .tag{display:none}nav ul li:not(:nth-last-child(-n+2)){display:none}}
+nav .mob{display:none}
+.menu-b{background:none;border:1px solid currentColor;color:inherit;border-radius:99px;padding:6px 12px;font-size:11px;cursor:pointer}
+.mmenu{position:fixed;inset:0;z-index:79;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:90px var(--pad) 40px;clip-path:circle(0 at calc(100% - 110px) 40px);visibility:hidden}
+.mmenu a{font-family:var(--display);font-weight:800;font-size:clamp(28px,8.4vw,60px);line-height:1.02;letter-spacing:-.04em;text-transform:uppercase;display:flex;align-items:baseline;gap:14px;overflow:hidden}
+.mmenu a span{display:inline-block}
+.mmenu a b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--lime);letter-spacing:.08em}
+.mmenu .foot{margin-top:40px;color:var(--mute)}
+@media(max-width:760px){.hero .tag{display:none}nav ul li:not(:nth-last-child(-n+3)){display:none}nav .mob{display:list-item}nav ul li:nth-last-child(3){display:none}}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px var(--pad) 40px;overflow:hidden}
@@ -206,7 +213,7 @@ h2.big em{font-family:var(--serif);font-weight:400;text-transform:none;color:var
 .jcard .glow{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.18;right:-120px;bottom:-140px;pointer-events:none}
 .jprog{position:absolute;left:var(--pad);right:var(--pad);bottom:40px;height:2px;background:var(--line)}
 .jprog i{display:block;height:100%;width:0;background:var(--lime)}
-@media(max-width:760px){.hwrap{height:auto;padding:0 0 80px}.htrack{flex-direction:column;width:auto}.jcard{width:auto;min-height:0}.jprog{display:none}}
+@media(max-width:760px){.htrack{gap:16px}.jcard{width:82vw;min-height:min(62svh,460px);padding:24px}.jcard h3{font-size:21px}.jcard p{font-size:14.5px}.jprog{bottom:28px}.journey .head{padding-bottom:10px}}
 
 /* publications */
 .pubs .top{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:60px}
@@ -239,7 +246,7 @@ h2.big em{font-family:var(--serif);font-weight:400;text-transform:none;color:var
 .xcard .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;transform:translateZ(25px)}
 .xcard .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink2)}
 .xcard .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--lime) 16%,transparent),transparent 45%);opacity:0;transition:opacity .3s}
-.xcard:hover .shine{opacity:1}
+.xcard:hover .shine,.xcard.lit .shine{opacity:1}
 .xcard.wide{grid-column:span 2}
 @media(max-width:1000px){.xgrid{grid-template-columns:1fr 1fr}.xcard.wide{grid-column:span 2}}
 @media(max-width:640px){.xgrid{grid-template-columns:1fr}.xcard.wide{grid-column:auto}}
@@ -275,7 +282,7 @@ h2.big em{font-family:var(--serif);font-weight:400;text-transform:none;color:var
 .note .tags span{font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);color:var(--lime)}
 .note::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--dim,0);pointer-events:none;z-index:5;border-radius:inherit}
 .note .q{position:absolute;right:28px;bottom:-60px;font-family:var(--serif);font-size:300px;line-height:1;color:color-mix(in srgb,var(--lime) 14%,transparent);pointer-events:none}
-@media(max-width:760px){.note{grid-template-columns:1fr;position:relative;top:auto;min-height:0}}
+@media(max-width:760px){.note{grid-template-columns:1fr;top:calc(76px + var(--i)*14px);min-height:0;gap:14px;padding:24px}.note .meta{flex-direction:row;align-items:baseline;gap:14px}.note .meta .ix{font-size:44px}.note h3{margin-bottom:12px}.note blockquote{font-size:15px}.note .q{font-size:200px}}
 .morelink{display:inline-flex;margin-top:40px}
 
 /* contact */
@@ -292,12 +299,7 @@ h2.big em{font-family:var(--serif);font-weight:400;text-transform:none;color:var
 footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mute);border-top:1px solid var(--line);padding:26px var(--pad)}
 
 .rv{opacity:0;transform:translateY(40px)}
-@media (prefers-reduced-motion:reduce){
-  .grain,.loader{display:none}
-  .rv{opacity:1;transform:none}
-  .about .statement .w{opacity:1}
-  .hero .portrait{clip-path:inset(0 round 22px)}.portrait .p-scan,.badge svg{animation:none}
-}
+@media (prefers-reduced-motion:reduce){.grain{display:none}}
 </style>
 </head>
 <body class="loading">
@@ -323,10 +325,20 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:
     <li><a href="#publications"><span>Research</span><span>Research</span></a></li>
     <li><a href="#notes"><span>Notes</span><span>Notes</span></a></li>
     <li><a href="#contact"><span>Contact</span><span>Contact</span></a></li>
+    <li class="mob"><button class="menu-b mono" aria-expanded="false" aria-controls="mmenu">Menu</button></li>
     <li><button class="theme-t" aria-label="Toggle light and dark mode"><span class="sun">☀</span><span class="moon">☾</span></button></li>
   </ul>
 </nav>
 
+<div class="mmenu" id="mmenu" aria-hidden="true">
+  <a href="#about"><b>01</b><span>About</span></a>
+  <a href="#route"><b>02</b><span>Route</span></a>
+  <a href="#journey"><b>03</b><span>Journey</span></a>
+  <a href="#publications"><b>04</b><span>Research</span></a>
+  <a href="#notes"><b>07</b><span>Notes</span></a>
+  <a href="#contact"><b>08</b><span>Contact</span></a>
+  <div class="foot mono">Sommon Klumsathian · MGenCouns, MHGSA</div>
+</div>
 <main id="top">
 <section class="hero">
   <canvas id="helix"></canvas>
@@ -518,7 +530,8 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
 <script>
 (()=>{
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM_PREF = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM = false; /* site keeps its motion everywhere; RM_PREF only switches off grain + smooth scrolling */
 const HAS_G = typeof gsap!=='undefined';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
@@ -690,13 +703,13 @@ ScrollTrigger.config({ignoreMobileResize:true});
 
 /* smooth scroll */
 let lenis=null;
-if(!RM && !TOUCH && typeof Lenis!=='undefined'){
+if(!RM_PREF && !TOUCH && typeof Lenis!=='undefined'){
   lenis=new Lenis({lerp:.09,smoothWheel:true});
   lenis.on('scroll',e=>{ScrollTrigger.update();scrollV=e.velocity||0});
   gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
   lenis.stop();
 }else{let ly=scrollY;addEventListener('scroll',()=>{scrollV=scrollY-ly;ly=scrollY},{passive:true});gsap.ticker.add(()=>{scrollV*=.9})}
-$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();lenis?lenis.scrollTo(t,{duration:1.6}):t.scrollIntoView({behavior:'smooth'})}));
+$$('a[href^="#"]:not(#mmenu a)').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();lenis?lenis.scrollTo(t,{duration:1.6}):t.scrollIntoView({behavior:'smooth'})}));
 
 /* fit hero name to width */
 const h1=$('.hero h1'),L=[$('.hero h1 .l1'),$('.hero h1 .l2')];
@@ -792,7 +805,7 @@ gsap.from('.contact h2 em',{opacity:0,y:60,rotate:6,duration:1.4,ease:'expo.out'
       const on={0:['th','bkk'],1:['au','syd'],2:['th','bkk'],3:['sg','sin']}[stage];
       for(const k in hl)hl[k].classList.toggle('on',k===on[0]);for(const k in cities)cities[k].classList.toggle('on',k===on[1]);}
   }
-  const AUTO=RM||TOUCH||innerWidth<761;
+  const AUTO=false;
   const tl=AUTO?gsap.timeline({paused:true,defaults:{ease:'power2.inOut'},onUpdate:render,onComplete:()=>replay.classList.add('show')})
     :gsap.timeline({defaults:{ease:'power2.inOut'},onUpdate:render,scrollTrigger:{trigger:sec,start:'top top',end:'+=420%',pin:true,anticipatePin:1,scrub:1,invalidateOnRefresh:true,onRefresh:render}});
   const replay=$('#route .replay');
@@ -812,9 +825,21 @@ gsap.from('.contact h2 em',{opacity:0,y:60,rotate:6,duration:1.4,ease:'expo.out'
   render();addEventListener('resize',render);addEventListener('orientationchange',()=>setTimeout(()=>ScrollTrigger.refresh(),300));
 })();
 
+/* mobile menu */
+(()=>{const b=$('.menu-b'),m=$('#mmenu');let open=false;
+  const tl=gsap.timeline({paused:true})
+    .set(m,{visibility:'visible'})
+    .to(m,{clipPath:'circle(150% at calc(100% - 110px) 40px)',duration:.8,ease:'expo.inOut'})
+    .from('#mmenu a span',{yPercent:110,stagger:.06,duration:.8,ease:'expo.out'},'-=.35')
+    .from('#mmenu a b,#mmenu .foot',{opacity:0,stagger:.04,duration:.5},'-=.6');
+  const set=v=>{open=v;b.textContent=v?'Close':'Menu';b.setAttribute('aria-expanded',v);m.setAttribute('aria-hidden',!v);v?tl.timeScale(1).play():tl.timeScale(1.6).reverse();document.body.style.overflow=v?'hidden':''};
+  b.addEventListener('click',()=>set(!open));
+  $$('#mmenu a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));set(false);setTimeout(()=>{const y=t.getBoundingClientRect().top+scrollY;lenis?lenis.scrollTo(y,{duration:1.4}):scrollTo({top:y,behavior:'smooth'})},450)}));
+})();
+
 /* horizontal journey */
 const mm=gsap.matchMedia();
-mm.add('(min-width: 761px)',()=>{
+mm.add('(min-width: 0px)',()=>{
   const track=$('.htrack');
   const dist=()=>track.scrollWidth-innerWidth;
   const tw=gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hwrap',start:'top top',end:()=>'+='+dist(),pin:'.journey',pinSpacing:true,anticipatePin:1,scrub:1,invalidateOnRefresh:true,
@@ -824,7 +849,6 @@ mm.add('(min-width: 761px)',()=>{
     gsap.fromTo(c,{rotateY:-18,scale:.92},{rotateY:0,scale:1,ease:'none',scrollTrigger:{trigger:c,containerAnimation:tw,start:'left 100%',end:'left 60%',scrub:true}});
   });
 });
-mm.add('(max-width: 760px)',()=>{$$('.jcard').forEach(c=>gsap.from(c,{y:60,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:c,start:'top 90%'}}))});
 
 /* publication filters */
 $$('.chip').forEach(ch=>ch.addEventListener('click',()=>{$$('.chip').forEach(c=>c.classList.toggle('on',c===ch));const f=ch.dataset.f;
@@ -838,12 +862,12 @@ $$('.xcard').forEach(c=>{
     gsap.to(c,{rotateY:(px-.5)*14,rotateX:(.5-py)*12,duration:.5,ease:'power3.out'})});
   c.addEventListener('pointerleave',()=>gsap.to(c,{rotateX:0,rotateY:0,duration:.9,ease:'elastic.out(1,.5)'}));
 });
+if(TOUCH)$$('.xcard').forEach(c=>gsap.fromTo(c,{rotateX:14,rotateY:-8,'--mx':'0%','--my':'0%'},{rotateX:-6,rotateY:6,'--mx':'100%','--my':'100%',ease:'none',scrollTrigger:{trigger:c,start:'top bottom',end:'bottom top',scrub:true,onToggle:t=>c.classList.toggle('lit',t.isActive)}}));
 gsap.from('.xcard',{y:80,opacity:0,stagger:.1,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.xgrid',start:'top 85%'}});
 
 /* notes: stacking deck */
-mm.add('(min-width: 761px)',()=>{const ns=$$('.note');ns.forEach((n,i)=>{if(i===ns.length-1)return;
+mm.add('(min-width: 0px)',()=>{const ns=$$('.note');ns.forEach((n,i)=>{if(i===ns.length-1)return;
   gsap.to(n,{scale:.9-(ns.length-i)*0.01,'--dim':.6,ease:'none',scrollTrigger:{trigger:ns[i+1],start:'top bottom',end:'top 20%',scrub:true}})})});
-mm.add('(max-width: 760px)',()=>{$$('.note').forEach(n=>gsap.from(n,{y:60,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:n,start:'top 90%'}}))});
 
 /* edu big letters parallax */
 $$('.edu .bigc').forEach(b=>gsap.fromTo(b,{yPercent:30},{yPercent:-10,ease:'none',scrollTrigger:{trigger:b.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
