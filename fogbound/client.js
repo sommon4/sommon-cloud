@@ -106,6 +106,10 @@ const Snd = {
       case 'death': this.tone(340, 1.8, 'sawtooth', 0.16 * v, 55); this.noise(1.5, 200, 'lowpass', 0.4 * v); break;
       case 'kick': this.thump(70, 0.25, 0.9 * v); this.noise(0.2, 2500, 'bandpass', 0.4 * v, 4); break;
       case 'pickup': case 'hookstart': case 'breakstart': this.thump(90, 0.15, 0.4 * v); break;
+      case 'chest': this.tone(520, 0.15, 'triangle', 0.2 * v); this.tone(780, 0.25, 'triangle', 0.2 * v, 0, 0.1); this.tone(1040, 0.3, 'sine', 0.15 * v, 0, 0.2); break;
+      case 'blind': this.noise(0.5, 3000, 'highpass', 0.4 * v); this.tone(900, 0.6, 'sawtooth', 0.12 * v, 200); break;
+      case 'fuse': this.noise(0.8, 5000, 'highpass', 0.12 * v); break;
+      case 'firecracker': for (let i = 0; i < 7; i++) { this.noise(0.08, 2500 + i * 300, 'bandpass', 0.7 * v, 2, i * 0.06); this.thump(120, 0.06, 0.4 * v, i * 0.06); } break;
     }
   },
 };
@@ -126,6 +130,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') onSpace();
   if (e.code === 'KeyE' && S.role === 'k') counters.sp++;
   if (e.code === 'KeyQ') counters.q++;
+  if (e.code === 'KeyR' && S.role === 's') counters.sp++;
   if (e.code === 'Tab') cycleSpectate();
   if (e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
     const side = (e.code === 'KeyA' || e.code === 'ArrowLeft') ? 'L' : 'R';
@@ -236,7 +241,7 @@ function setupMatch(info) {
     role: info.you === 0 ? 'k' : info.you > 0 ? 's' : 'x',
     view: { map, pallets: map.pallets.map(() => ({ st: 0 })), gates: map.gates.map(() => ({ open: false })) },
     snaps: [], last: null, px: 0, py: 0, pdir: 0, aim: 0, lastTp: -1, inited: false,
-    marks: [], noises: [], feed: [], parts: [], sc: null, scFx: null,
+    marks: [], noises: [], feed: [], parts: [], sc: null, scFx: null, flashes: [], faim: 0,
     over: false, result: null, spec: info.you > 0 ? info.you : (info.you === 0 ? 0 : 1),
     cam: { x: map.kspawn.x, y: map.kspawn.y }, shake: 0, beatNext: 0, beatPulse: 0, powerT: -1e9,
     sendT: 0, lungeUntil: 0, t0: performance.now(), deco: null, ppm: 48, ox: 0, oy: 0, PX: 3,
@@ -343,6 +348,8 @@ function handleEvent(e, now) {
     case 'scr': if (e.to === S.me) { S.scFx = { r: e.r, t: now }; if (e.r === 2) Snd.play('great', 1); else if (e.r === 1) Snd.play('good', 1); } break;
     case 'gen': break;
     case 'power': S.powerT = now; break;
+    case 'item': if (e.to === S.me) { feed(e.s); S.itemFx = now; } break;
+    case 'fc': S.flashes.push({ x: e.x, y: e.y, t: now + 800 }); break;
     case 'over': S.over = true; S.result = e.result; setTimeout(() => showEnd(), 2200); break;
   }
 }
@@ -364,7 +371,7 @@ function localUpdate(dt) {
   const snap = S.last; if (!snap || S.me < 0) return;
   const me = snap.a[S.me];
   // facing / aim
-  if (S.role === 'k') { const mxw = (mouseX / S.PX - S.ox) / PPM, myw = (mouseY / S.PX - S.oy) / PPM + 1.0; const a = Math.atan2(myw - S.py, mxw - S.px); if (isFinite(a)) S.aim = a; }
+  { const mxw = (mouseX / S.PX - S.ox) / PPM, myw = (mouseY / S.PX - S.oy) / PPM + (S.role === 'k' ? 1.0 : 0.8); const a = Math.atan2(myw - S.py, mxw - S.px); if (isFinite(a)) { if (S.role === 'k') S.aim = a; else S.faim = a; } }
   if (me.tp !== S.lastTp) { S.lastTp = me.tp; S.px = me.x; S.py = me.y; }
   const locked = me.lk || (S.role === 's' && me.st !== 'free' && me.st !== 'dying');
   let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -398,7 +405,7 @@ function localUpdate(dt) {
   S.sendT -= dt;
   if (S.sendT <= 0) {
     S.sendT = 1 / 30;
-    sendInput({ x: +S.px.toFixed(3), y: +S.py.toFixed(3), d: +(S.role === 'k' ? S.aim : S.pdir).toFixed(3), mx: +mx.toFixed(2), my: +my.toFixed(2), run, cr, act: !!(keys.KeyE || (mouseL && S.role === 's')) && S.role === 's', sp: counters.sp, q: counters.q, att: counters.att, rmb: counters.rmb, wig: counters.wig });
+    sendInput({ x: +S.px.toFixed(3), y: +S.py.toFixed(3), d: +(S.role === 'k' ? S.aim : S.pdir).toFixed(3), mx: +mx.toFixed(2), my: +my.toFixed(2), run, cr, act: !!(keys.KeyE || (mouseL && S.role === 's')) && S.role === 's', sp: counters.sp, q: counters.q, att: counters.att, rmb: counters.rmb, wig: counters.wig, it: S.role === 's' && !!(keys.KeyF || mouseR), fa: +(S.faim || 0).toFixed(3) });
   }
   // skill check timeout
   if (S.sc && !S.sc.done && now > S.sc.start + S.sc.dur) { S.sc.done = true; sendSkill(S.sc.n, 0); S.scFx = { r: 0, t: now }; }
@@ -594,6 +601,27 @@ function hookPiece(h, now) {
   R(X + 6, Y - 32, 1, 5, '#9aa0a8'); R(X + 5, Y - 27, 1, 2, '#9aa0a8'); R(X + 6, Y - 25, 2, 1, '#c3c8ce'); R(X + 8, Y - 27, 1, 2, '#9aa0a8');
   R(X - 1, Y - 20, 2, 3, '#7a1a1e'); R(X + 1, Y - 18, 1, 3, '#5e1216');
 }
+function chestPiece(c, st, now) {
+  const X = wx(c.x), X2 = wx(c.x + c.w), Y0 = wy(c.y), Y1 = wy(c.y + c.h), w = X2 - X, hh = 9;
+  oval(Math.round((X + X2) / 2) + 2, Y1, Math.round(w / 2) + 2, 2, 'rgba(0,0,0,0.45)');
+  const open = st === 1;
+  if (open) { R(X - 1, Y0 - hh - 9, w + 2, 9, '#0b0c10'); R(X, Y0 - hh - 8, w, 8, '#6b4424'); R(X, Y0 - hh - 8, w, 1, '#c9a24a'); R(X + 1, Y0 - hh - 7, w - 2, 1, '#8a5a30'); }
+  R(X - 1, Y0 - hh - 1, w + 2, Y1 - Y0 + hh + 2, '#0b0c10');
+  R(X, Y0 - hh, w, Y1 - Y0, open ? '#1a0f08' : '#8a5a30');
+  if (!open) { R(X, Y0 - hh, w, 1, '#a8733e'); R(X + Math.floor(w / 3), Y0 - hh, 1, Y1 - Y0, '#c9a24a'); R(X + Math.floor(2 * w / 3), Y0 - hh, 1, Y1 - Y0, '#c9a24a'); }
+  else if (Math.floor(now / 300) % 2) R(X + 2, Y0 - hh + 1, 1, 1, '#ffe27a');
+  R(X, Y1 - hh, w, hh, '#5e3a1e'); R(X, Y1 - hh, w, 1, '#c9a24a'); R(X, Y1 - 1, w, 1, '#3a220f');
+  R(X + Math.floor(w / 3), Y1 - hh, 1, hh, '#c9a24a'); R(X + Math.floor(2 * w / 3), Y1 - hh, 1, hh, '#c9a24a');
+  if (!open) { R(X + Math.floor(w / 2) - 1, Y1 - hh + 2, 3, 3, '#e7c36a'); R(X + Math.floor(w / 2), Y1 - hh + 3, 1, 1, '#3a220f'); }
+  if (st < 0) { R(X - 3, Y0 - hh - 6, w + 6, 4, '#0b0c10'); R(X - 2, Y0 - hh - 5, Math.round((w + 4) * -st), 2, '#e7c36a'); }
+}
+function hookBroken(h) {
+  const X = wx(h.x), Y = wy(h.y);
+  oval(X + 2, Y + 1, 6, 2, 'rgba(0,0,0,0.45)');
+  R(X - 4, Y - 2, 9, 3, '#3c3a3a');
+  R(X - 2, Y - 12, 4, 11, '#0b0c10'); R(X - 1, Y - 11, 2, 10, '#4a3a30');
+  R(X + 3, Y - 2, 6, 1, '#5a4a3e'); R(X + 5, Y - 1, 2, 1, '#9aa0a8'); R(X - 6, Y, 3, 1, '#5a4a3e');
+}
 function palletUp(p) {
   // stood on its end at one side of the gap
   const horiz = p.w > p.h;
@@ -745,7 +773,8 @@ function draw(now, dt) {
   }
   for (const w of map.windows) if (inView(w.x, w.y, 3)) push(w.y + w.h, () => windowPiece(w));
   map.gens.forEach((g, i) => { if (inView(g.x, g.y, 3)) push(g.y + g.h, () => genPiece(g, snap.g[i], now)); });
-  for (const h of map.hooks) if (inView(h.x, h.y, 3)) push(h.y, () => hookPiece(h, now));
+  map.hooks.forEach((h, i) => { if (inView(h.x, h.y, 3)) push(h.y, () => snap.hb && snap.hb[i] ? hookBroken(h) : hookPiece(h, now)); });
+  (map.chests || []).forEach((c, i) => { if (inView(c.x, c.y, 3)) push(c.y + c.h, () => chestPiece(c, snap.ch ? snap.ch[i] : 0, now)); });
   map.pallets.forEach((p, i) => { if (!inView(p.x, p.y, 3)) return; if (snap.p[i] === 0) push(p.y + p.h, () => palletUp(p)); else if (snap.p[i] === 1) push(p.y + p.h, () => palletDown(p)); });
   map.gates.forEach((g, i) => { if (inView(g.door.x, g.door.y, 5)) gatePieces(g, snap.gt[i], snap.pw, now, push); });
   const actorsDrawn = [];
@@ -785,6 +814,19 @@ function draw(now, dt) {
     L.fillStyle = g; L.fillRect(px - r, py - r, 2 * r, 2 * r);
   }
   // ---- light and overlays after the fog ----
+  L.globalCompositeOperation = 'lighter';
+  for (const a of A) {
+    if (!a.id || !a.fo || a.st !== 'free') continue;
+    const p = a.id === S.me ? { x: S.px, y: S.py } : interpActor(a.id);
+    const ang = a.id === S.me ? S.faim : a.fa;
+    if (!(a.id === v.id || canSee(v, p.x, p.y, 4) || canSee(v, p.x + Math.cos(ang) * 3, p.y + Math.sin(ang) * 3, 2))) continue;
+    const X = wx(p.x), Y = wy(p.y) - 10, Rr = C.FL_RANGE * PPM;
+    const g = L.createRadialGradient(X, Y, 2, X, Y, Rr); g.addColorStop(0, 'rgba(255,245,200,0.55)'); g.addColorStop(1, 'rgba(255,240,190,0)');
+    L.fillStyle = g; L.beginPath(); L.moveTo(X, Y); L.arc(X, Y, Rr, ang - C.FL_CONE, ang + C.FL_CONE); L.closePath(); L.fill();
+  }
+  for (const f of S.flashes) { const life = (f.t - now) / 800; if (life <= 0 || !inView(f.x, f.y, 4)) continue; const X = wx(f.x), Y = wy(f.y), rr = Math.round(C.FC_R * PPM * (1 - life * 0.5)); const g = L.createRadialGradient(X, Y, 0, X, Y, rr); g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * life) + ')'); g.addColorStop(1, 'rgba(255,200,120,0)'); L.fillStyle = g; L.fillRect(X - rr, Y - rr, 2 * rr, 2 * rr); }
+  S.flashes = S.flashes.filter(f => f.t > now);
+  L.globalCompositeOperation = 'source-over';
   L.globalCompositeOperation = 'lighter';
   const glow = (x, y, r, col) => { const X = wx(x), Y = wy(y), g = L.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = g; L.fillRect(X - r, Y - r, 2 * r, 2 * r); };
   map.gens.forEach((g, i) => { if (snap.g[i][1] && inView(g.x, g.y, 6)) { glow(g.x + g.w / 2, g.y + g.h / 2 - 0.8, 70, 'rgba(255,200,90,0.28)'); glow(g.x + g.w - 0.15, g.y - 1.3, 10, 'rgba(255,230,140,0.7)'); } });
@@ -829,7 +871,7 @@ function draw(now, dt) {
   // bars over actors
   for (const [a, p] of actorsDrawn) {
     const X = wx(p.x), Y = wy(p.y);
-    if (a.id && a.st === 'hooked') { const w = 20, f = 1 - a.hpg; R(X - 5, Y - 46, w + 2, 4, '#0b0c10'); R(X - 4, Y - 45, Math.round(w * f), 2, a.hpg >= 0.5 ? '#ff3b3b' : '#e07a5a'); }
+    if (a.id && a.st === 'hooked') { const w = 20, f = 1 - a.hpg; R(X - 5, Y - 46, w + 2, 4, '#0b0c10'); R(X - 4, Y - 45, Math.round(w * f), 2, a.hpg >= 0.5 ? '#ff3b3b' : '#e07a5a'); if (a.cp > 0) { R(X - 5, Y - 50, w + 2, 3, '#0b0c10'); R(X - 4, Y - 49, Math.round(w * a.cp), 1, '#ffffff'); } }
     if (a.id && a.st === 'dying' && a.hl > 0) { R(X - 11, Y + 5, 22, 4, '#0b0c10'); R(X - 10, Y + 6, Math.round(20 * a.hl), 2, '#7fe0a0'); }
     if (a.id === 0 && a.ca >= 0) { const s = A[a.ca]; if (s) { R(X - 11, Y + 5, 22, 4, '#0b0c10'); R(X - 10, Y + 6, Math.round(20 * s.wg), 2, '#ffd36a'); } }
   }
@@ -845,6 +887,10 @@ function draw(now, dt) {
     ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(S.roster[a.id].name, sx + 1, sy + 1); ctx.fillStyle = S.roster[a.id].color; ctx.fillText(S.roster[a.id].name, sx, sy);
   }
   if (isK) drawNoiseArrows(v, now);
+  if (isK && v.a) {
+    if (v.a.bl > 0) { ctx.fillStyle = 'rgba(255,252,235,' + Math.min(0.92, 0.35 + v.a.bl / C.BLIND_T * 0.6).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.fillStyle = '#5a4a2a'; ctx.font = '800 22px system-ui'; ctx.fillText('BLINDED', W / 2, H / 2 - 60); }
+    else if (v.a.be > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7); g.addColorStop(0, 'rgba(255,255,230,0)'); g.addColorStop(1, 'rgba(255,255,230,' + (v.a.be * 0.6).toFixed(2) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  }
   heartbeat(v, A, now);
   drawHUD(v, snap, now);
 }
@@ -861,8 +907,8 @@ function drawFog(v, snap, now) {
   f.fillStyle = 'rgba(4,7,22,0.72)'; f.fillRect(0, 0, Wl, Hl);
   f.globalCompositeOperation = 'destination-out';
   f.setTransform(PPM, 0, 0, PPM, OX, OY);
-  const isK = v.role === 'k', far = isK ? C.VIS_K : C.VIS_S;
-  const poly = G.visPoly(S.map, v.x, v.y, v.dir, isK ? C.KCONE : 0, far, C.K_NEAR);
+  const isK = v.role === 'k', blinded = isK && v.a && v.a.bl > 0, far = blinded ? 2.5 : isK ? C.VIS_K : C.VIS_S;
+  const poly = G.visPoly(S.map, v.x, v.y, v.dir, isK && !blinded ? C.KCONE : 0, far, blinded ? 2.5 : C.K_NEAR);
   const g = f.createRadialGradient(v.x, v.y, 0, v.x, v.y, far);
   g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(isK ? 0.5 : 0.6, 'rgba(0,0,0,0.95)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   f.fillStyle = g; f.beginPath(); poly.forEach((p, i) => i ? f.lineTo(p[1], p[2]) : f.moveTo(p[1], p[2])); f.closePath(); f.fill();
@@ -885,6 +931,14 @@ function drawFog(v, snap, now) {
   S.map.gens.forEach((gg, i) => { if (snap.g[i][1]) light(gg.x + gg.w / 2, gg.y + gg.h / 2, 5.5, 0.75); });
   if (snap.pw) S.map.gates.forEach((gg, i) => { light(gg.sw.x + 0.35, gg.sw.y, 3, 0.6); if (snap.gt[i][1]) light(gg.esc.x + gg.esc.w / 2, gg.esc.y + gg.esc.h / 2, 5, 0.8); });
   if (snap.ht === 1 && dist(v.x, v.y, S.map.hatch.x, S.map.hatch.y) < 16) light(S.map.hatch.x, S.map.hatch.y, 2.5, 0.6);
+  // flashlight beams light up the fog in front of them
+  for (const a of snap.a) {
+    if (!a.id || !a.fo || a.st !== 'free') continue;
+    const p = a.id === S.me ? { x: S.px, y: S.py } : interpActor(a.id), ang = a.id === S.me ? S.faim : a.fa;
+    if (a.id !== v.id && dist(v.x, v.y, p.x, p.y) > far + C.FL_RANGE) continue;
+    const bg = f.createRadialGradient(p.x, p.y, 0, p.x, p.y, C.FL_RANGE); bg.addColorStop(0, 'rgba(0,0,0,0.9)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+    f.fillStyle = bg; f.beginPath(); f.moveTo(p.x, p.y); f.arc(p.x, p.y, C.FL_RANGE, ang - C.FL_CONE, ang + C.FL_CONE); f.closePath(); f.fill();
+  }
   f.globalCompositeOperation = 'source-over'; f.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -960,7 +1014,10 @@ function drawHUD(v, snap, now) {
     else if (a.st === 'escaped') { st = 'Escaped'; col = '#7fe0ff'; }
     txt(st, px + 34, y + 9 * sc, 11 * sc, col, 'left', 500);
     for (let k = 0; k < 2; k++) { ctx.fillStyle = a.hk > k ? '#d23b3b' : 'rgba(255,255,255,0.15)'; ctx.fillRect(px + 200 * sc + k * 14 * sc, y - 6 * sc, 10 * sc, 12 * sc); }
-    if (a.st === 'hooked') hbar(px + 34, y + 16 * sc, 150 * sc, 3, 1 - a.hpg, '#ff4d4d');
+    if (a.st === 'hooked') { hbar(px + 34, y + 16 * sc, 150 * sc, 3, 1 - a.hpg, '#ff4d4d'); if (a.cp > 0) hbar(px + 34, y + 20 * sc, 150 * sc, 2, a.cp, '#ffffff'); }
+    const ic = { kit: '+', fl: '☀', tb: '⚒', fc: '✸' }[a.it];
+    if (ic && a.ic > 0 && a.st !== 'dead' && a.st !== 'escaped') txt(ic, px + 186 * sc, y, 13 * sc, '#e7c36a', 'center', 800);
+    if (a.en) txt('E', px + 172 * sc, y, 11 * sc, '#7fe0ff', 'center', 800);
   });
   // feed
   const fd = S.feed.filter(f => now - f.t < 7000);
@@ -977,13 +1034,13 @@ function drawPrompts(v, snap, now) {
   let label = '', prog = -1, col = '#f0d070', hint = '';
   const cx = W / 2, by = H - 120;
   if (S.role === 's') {
-    if (me.st === 'carried') { label = 'WIGGLE!  Press A and D, one after the other'; prog = me.wg; col = '#ffd36a'; }
-    else if (me.st === 'hooked') { label = me.hpg >= 0.5 ? 'Struggling on the hook — hold on' : 'On the hook — wait for a rescue'; prog = 1 - me.hpg; col = '#ff4d4d'; if (me.hk === 1 && me.hpg < 0.5 && me.tr < 3) hint = '[Space] Try to escape (' + (3 - me.tr) + ' left, 4% chance)'; }
+    if (me.st === 'carried') { label = 'WIGGLE!  Press A and D, one after the other'; prog = me.wg; col = '#ffd36a'; if (me.cs) hint = '[Space] BREAK FREE! (you were just rescued)'; }
+    else if (me.st === 'hooked') { label = me.hpg >= 0.5 ? 'Struggling on the hook — hold on' : 'On the hook — wait for a rescue'; prog = 1 - me.hpg; col = '#ff4d4d'; if (me.cp >= 1) hint = '[Space] ESCAPE THE HOOK — the killer is camping'; else if (me.hk === 1 && me.hpg < 0.5 && me.tr < 3) hint = '[Space] Try to escape (' + (3 - me.tr) + ' left, 4% chance)'; if (me.cp > 0 && me.cp < 1) hint += '   Anti-camp ' + Math.round(me.cp * 100) + '%'; }
     else if (me.st === 'dying') { label = 'You are down. Crawl to safety. Bleeds out in ' + me.bl + 's'; prog = me.hl; col = '#7fe0a0'; }
     else if (me.ac) {
-      const names = { repair: 'Repairing', heal: 'Healing', gate: 'Opening gate', unhook: 'Rescuing', vault: 'Vaulting', pdrop: 'Dropping pallet', hatch: 'Jumping in' };
+      const names = { repair: 'Repairing', heal: 'Healing', gate: 'Opening gate', unhook: 'Rescuing', vault: 'Vaulting', pdrop: 'Dropping pallet', hatch: 'Jumping in', chest: 'Searching the chest', selfheal: 'Healing yourself', sabotage: 'Sabotaging the hook' };
       label = names[me.ac] || '';
-      if (me.ac === 'repair') prog = snap.g[me.at][0] / C.GEN_CH; else if (me.ac === 'heal') prog = snap.a[me.at].hl; else if (me.ac === 'gate') prog = snap.gt[me.at][0]; else prog = me.ap;
+      if (me.ac === 'repair') prog = snap.g[me.at][0] / C.GEN_CH; else if (me.ac === 'selfheal') prog = me.hl; else if (me.ac === 'chest') prog = Math.abs(snap.ch[me.at] || 0); else if (me.ac === 'heal') prog = snap.a[me.at].hl; else if (me.ac === 'gate') prog = snap.gt[me.at][0]; else prog = me.ap;
     } else {
       const P = [];
       const x = S.px, y = S.py;
@@ -998,11 +1055,27 @@ function drawPrompts(v, snap, now) {
       if (snap.eg < 0) map.gens.forEach((g, i) => { if (!snap.g[i][1] && G.distRect(x, y, g) < C.R + 0.65) P.push('[E] Repair generator'); });
       for (const w of map.windows) if (G.vaultTarget(S.view, { x, y, r: C.R }, w)) { P.push('[Space] Vault'); break; }
       map.pallets.forEach((p, i) => { if (snap.p[i] === 0 && G.distRect(x, y, p) <= C.R + 0.55) P.push('[Space] Drop pallet'); else if (snap.p[i] === 1 && G.vaultTarget(S.view, { x, y, r: C.R }, p)) P.push('[Space] Vault pallet'); });
+      (map.chests || []).forEach((c, i) => { if (snap.ch[i] !== 1 && G.distRect(x, y, c) <= C.R + 0.6) P.push('[E] Open chest'); });
+      if (me.it === 'tb' && me.ic > 0) map.hooks.forEach((h, i) => { if (!snap.hb[i] && dist(x, y, h.x, h.y) <= 1.7 && !snap.a.some(a => a.st === 'hooked' && dist(a.x, a.y, h.x, h.y) < 0.3)) P.push('[F] Sabotage hook'); });
+      if (me.it === 'kit' && me.ic > 0 && me.hp === 1) P.push('[F] Heal yourself');
       label = P.slice(0, 2).join('    ');
       col = '#ffffff';
     }
+    // item slot
+    {
+      const iw = 230, ix = W - iw - 16, iy = H - 98;
+      panel(ix, iy, iw, 40);
+      const names = { kit: 'Med-kit', fl: 'Flashlight', tb: 'Toolbox', fc: 'Firecracker' };
+      const use = { kit: 'hold to heal', fl: 'hold, aim with mouse', tb: 'faster repair', fc: 'press to throw' };
+      if (me.it && me.ic > 0) {
+        const glow = S.itemFx && now - S.itemFx < 1500;
+        txt('[F] ' + names[me.it], ix + 10, iy + 13, 13, glow ? '#fff6b0' : '#e7c36a', 'left', 800);
+        txt(use[me.it], ix + iw - 10, iy + 13, 10, '#999', 'right', 500);
+        hbar(ix + 10, iy + 25, iw - 20, 6, me.ic, me.fo ? '#fff6b0' : '#e7c36a');
+      } else txt('No item · open a chest', ix + iw / 2, iy + 20, 12, '#888', 'center', 600);
+    }
     // dash
-    const exw = 170, exx = W - exw - 16, exy = H - 52;
+    const exw = 230, exx = W - exw - 16, exy = H - 52;
     panel(exx, exy, exw, 38);
     if (me.bu) txt('DASH!', exx + exw / 2, exy + 19, 14, '#7fe0ff', 'center', 800);
     else if (me.ex > 0) txt('[Q] Dash · tired ' + me.ex + 's', exx + exw / 2, exy + 19, 13, '#999', 'center', 600);

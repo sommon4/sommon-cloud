@@ -6,12 +6,17 @@ const C = G.C, dist = G.dist, clamp = G.clamp, distRect = G.distRect, angDiff = 
 const PI = Math.PI;
 
 const DIFF = {
-  easy:   { kspd: 0.9, vis: 14, atk: 1.9, react: 0.6, kick: 9,    veil: false, track: false, sc: [0.15, 0.62], pal: 2.9, wig: 0.42, unhookWait: 12 },
-  normal: { kspd: 0.93, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
-  hard:   { kspd: 1.0, vis: 22, atk: 2.6, react: 0.15, kick: 0.15, veil: true,  track: true,  sc: [0.45, 0.51], pal: 4.2, wig: 0.22, unhookWait: 4 },
+  easy:   { kspd: 0.88, vis: 14, atk: 1.9, react: 0.6, kick: 9,    veil: false, track: false, sc: [0.15, 0.62], pal: 2.9, wig: 0.42, unhookWait: 12 },
+  normal: { kspd: 0.92, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
+  hard:   { kspd: 0.98, vis: 22, atk: 2.6, react: 0.15, kick: 0.15, veil: true,  track: true,  sc: [0.45, 0.51], pal: 4.2, wig: 0.22, unhookWait: 4 },
 };
 G.DIFF = DIFF;
 const ALIVE = { free: 1, dying: 1, carried: 1, hooked: 1 };
+const ITEMS = { kit: { name: 'Med-kit', ch: C.KIT_CH }, fl: { name: 'Flashlight', ch: C.FL_CH }, tb: { name: 'Toolbox', ch: C.TB_CH }, fc: { name: 'Firecracker', ch: 1 } };
+G.ITEMS = ITEMS;
+function rollItem(r) { const x = r(); return x < 0.34 ? 'kit' : x < 0.6 ? 'fl' : x < 0.84 ? 'tb' : 'fc'; }
+function newItem(k) { return { k, ch: ITEMS[k].ch }; }
+
 
 class Game {
   constructor(opts) {
@@ -25,7 +30,9 @@ class Game {
     this.gens = m.gens.map(g => ({ id: g.id, prog: 0, done: false, regress: false, rep: 0 }));
     this.pallets = m.pallets.map(p => ({ id: p.id, st: 0 }));
     this.gates = m.gates.map(g => ({ id: g.id, prog: 0, open: false }));
-    this.hooks = m.hooks.map(h => ({ id: h.id, occ: -1 }));
+    this.hooks = m.hooks.map(h => ({ id: h.id, occ: -1, broken: 0 }));
+    this.chests = (m.chests || []).map(c => ({ id: c.id, open: false, prog: 0 }));
+    this.fcs = [];
     this.powered = false; this.hatch = 0; this.egc = -1; this.gensDone = 0;
     this.markLog = []; this.lastNoise = null;
     this.actors = [];
@@ -40,14 +47,14 @@ class Game {
         color: isK ? '#c33' : G.SURV_COLORS[id - 1],
         x: sp.x, y: sp.y, dir: isK ? Math.atan2(m.MH / 2 - sp.y, m.MW / 2 - sp.x) : this.rnd() * PI * 2,
         r: isK ? C.KR : C.R, st: 'free', act: null, tp: 0, spd: 0, held: false,
-        inp: { mx: 0, my: 0, run: true, cr: false, act: false, dir: 0, sp: 0, q: 0, att: 0, rmb: 0, wig: 0, pref: null },
+        inp: { mx: 0, my: 0, run: true, cr: false, act: false, it: false, fa: 0, dir: 0, sp: 0, q: 0, att: 0, rmb: 0, wig: 0, pref: null },
         last: { sp: 0, q: 0, att: 0, rmb: 0, wig: 0 }, pend: null, lastAcc: 0,
         hist: [], mv: 0, markT: 0, bloodT: 0,
-        stats: { gens: 0, heals: 0, unhooks: 0, hits: 0, hooks: 0, downs: 0, breaks: 0, kicks: 0, stuns: 0, checks: 0 },
+        stats: { gens: 0, heals: 0, unhooks: 0, hits: 0, hooks: 0, downs: 0, breaks: 0, kicks: 0, stuns: 0, checks: 0, blinds: 0, chests: 0 },
       };
       a.inp.dir = a.dir;
-      if (isK) Object.assign(a, { carry: -1, cd: 0, cdHit: false, veil: 0, veilT: 0 });
-      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: C.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '' });
+      if (isK) Object.assign(a, { carry: -1, cd: 0, cdHit: false, veil: 0, veilT: 0, blind: 0, blindExp: 0, blindImm: 0 });
+      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: C.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '', item: newItem(rollItem(this.rnd)), flOn: false, endur: 0, strikeUntil: -1, canStrike: false, camp: 0 });
       a.ai = { mem: {}, kSeen: -99, kx: 0, ky: 0 };
       this.actors.push(a);
     }
@@ -89,7 +96,8 @@ class Game {
     const a = this.actors[id]; if (!a || a.bot) return;
     const i = a.inp;
     i.mx = clamp(+m.mx || 0, -1, 1); i.my = clamp(+m.my || 0, -1, 1);
-    i.run = !!m.run; i.cr = !!m.cr; i.act = !!m.act;
+    i.run = !!m.run; i.cr = !!m.cr; i.act = !!m.act; i.it = !!m.it;
+    if (isFinite(m.fa)) i.fa = +m.fa;
     if (isFinite(m.d)) i.dir = +m.d;
     for (const k of ['sp', 'q', 'att', 'rmb', 'wig']) if (Number.isFinite(m[k]) && m[k] >= i[k]) i[k] = Math.min(m[k], i[k] + 6);
     if (Number.isFinite(m.x) && Number.isFinite(m.y)) a.pend = { x: +m.x, y: +m.y };
@@ -153,6 +161,7 @@ class Game {
     l.sp = i.sp; l.q = i.q; l.att = i.att; l.rmb = i.rmb; l.wig = i.wig;
     if (a.role === 's') {
       if (a.st === 'carried') {
+        if (dsp > 0 && a.canStrike) { this.breakFree(a); return; }
         if (dwig > 0 && this.time >= a.wigT) { a.wiggle += 1 / C.WIGGLE_N; a.wigT = this.time + 0.11; if (a.wiggle >= 1) this.wiggleFree(a); }
         return;
       }
@@ -160,8 +169,9 @@ class Game {
       if (a.st !== 'free') return;
       if (dq > 0 && a.exhaust <= 0 && !a.act && a.inp.run) { a.burst = C.BURST_T; a.exhaust = C.EXHAUST_T; this.snd('burst', a.x, a.y); }
       if (dsp > 0 && !a.act && !a.sc) this.survSpace(a);
+      this.useItem(a, i);
       if (i.act && !a.act) this.survInteract(a);
-      if (a.act && a.act.hold && !i.act) this.endAct(a);
+      if (a.act && a.act.hold && !i.act && a.act.type !== 'selfheal') this.endAct(a);
     } else {
       if (drmb > 0 && !a.act && a.cd <= 0 && a.carry < 0) {
         if (a.veil === 0) { a.veil = 1; a.veilT = C.VEIL_IN; this.snd('veil', a.x, a.y); }
@@ -212,6 +222,7 @@ class Game {
       if (this.powered && !this.gates[gi].open && distRect(a.x, a.y, g.sw) <= 1.1) cands.push({ p: 4, type: 'gate', id: gi });
     });
     if (this.hatch === 1 && dist(a.x, a.y, this.map.hatch.x, this.map.hatch.y) <= 1.3) cands.push({ p: 7, type: 'hatch', id: 0 });
+    this.map.chests.forEach((c, ci) => { if (!this.chests[ci].open && distRect(a.x, a.y, c) <= a.r + 0.6) cands.push({ p: 3, type: 'chest', id: ci }); });
     if (this.egc < 0) this.map.gens.forEach((g, gi) => {
       if (!this.gens[gi].done && distRect(a.x, a.y, g) <= a.r + 0.65) cands.push({ p: 2, type: 'repair', id: gi });
     });
@@ -227,6 +238,7 @@ class Game {
   endAct(a) { a.act = null; if (a.role === 's') a.sc = null; }
 
   selfUnhook(a) {
+    if (a.camp >= 1) { this.unhook(a, null); this.msg(a.name + ' escaped the hook (the killer stayed too close)'); return; }
     if (a.hookCount !== 1 || a.hookProg >= 0.5 || a.tries >= 3) return;
     a.tries++;
     if (this.rnd() < C.SELF_UNHOOK) { this.unhook(a, null); this.msg(a.name + ' escaped the hook'); }
@@ -236,7 +248,8 @@ class Game {
     const h = this.map.hooks[s.hookId]; this.hooks[s.hookId].occ = -1;
     let ang = rescuer ? Math.atan2(rescuer.y - h.y, rescuer.x - h.x) : this.rnd() * PI * 2;
     const p = freeSpotNear(this, h.x, h.y, ang, s.r);
-    s.x = p[0]; s.y = p[1]; s.st = 'free'; s.hp = 1; s.hookId = -1; s.haste = 1.2; s.tp++; s.healProg = 0;
+    s.x = p[0]; s.y = p[1]; s.st = 'free'; s.hp = 1; s.hookId = -1; s.haste = 1.5; s.tp++; s.healProg = 0; s.camp = 0;
+    s.endur = C.ENDUR_T; s.strikeUntil = this.time + C.STRIKE_T;
     if (rescuer) { rescuer.stats.unhooks++; this.msg(rescuer.name + ' rescued ' + s.name); }
     this.snd('unhook', s.x, s.y);
   }
@@ -248,13 +261,47 @@ class Game {
     this.msg(s.name + ' wiggled free'); this.snd('stun', k.x, k.y);
   }
 
+  // ---------- items ----------
+  useItem(a, i) {
+    const it = a.item;
+    a.flOn = false;
+    if (!i.it || !it || it.ch <= 0 || a.act) return;
+    if (it.k === 'fl') { a.flOn = true; a.flAim = i.fa; return; }
+    if (it.k === 'kit') { if (a.hp === 1) a.act = { type: 'selfheal', t: 0, hold: true }; return; }
+    if (it.k === 'tb') {
+      for (const h of this.map.hooks) { const hs = this.hooks[h.id]; if (hs.occ < 0 && hs.broken <= 0 && dist(a.x, a.y, h.x, h.y) <= 1.7) { a.act = { type: 'sabotage', t: 0, dur: C.TB_SAB_T, hook: h.id }; this.snd('breakstart', a.x, a.y); return; } }
+      return;
+    }
+    if (it.k === 'fc' && !a.fcT) { it.ch = 0; this.fcs.push({ x: a.x, y: a.y, t: C.FC_FUSE, by: a.id }); this.snd('fuse', a.x, a.y); this.ev({ k: 'fc', x: +a.x.toFixed(2), y: +a.y.toFixed(2) }); }
+  }
+  blindKiller(by, how) {
+    const k = this.killer;
+    if (k.blindImm > 0) return;
+    k.blind = C.BLIND_T; k.blindImm = C.BLIND_IMMUNE + C.BLIND_T; k.blindExp = 0;
+    if (by) by.stats.blinds++;
+    this.snd('blind', k.x, k.y);
+    if (k.act && (k.act.type === 'pickup' || k.act.type === 'hook' || k.act.type === 'lunge')) { const t = k.act.target; k.act = null; if (t != null && this.actors[t]) this.actors[t].held = false; }
+    if (k.carry >= 0) {
+      const s = this.actors[k.carry]; k.carry = -1;
+      const sp = freeSpotNear(this, k.x, k.y, k.dir + PI, s.r); s.x = sp[0]; s.y = sp[1]; s.st = 'free'; s.hp = 1; s.wiggle = 0; s.haste = 1.5; s.tp++;
+      this.msg((by ? by.name : 'A survivor') + ' saved ' + s.name + ' with a ' + how + '!');
+    } else this.msg((by ? by.name : 'A survivor') + ' blinded ' + k.name + ' with a ' + how);
+  }
+  breakFree(s) {
+    const k = this.killer; s.canStrike = false; s.strikeUntil = -1;
+    k.carry = -1; k.act = { type: 'stun', t: 0, dur: C.STRIKE_STUN }; if (!k.bot) k.tp++;
+    const p = freeSpotNear(this, k.x, k.y, k.dir + PI, s.r);
+    s.x = p[0]; s.y = p[1]; s.st = 'free'; s.hp = 1; s.wiggle = 0; s.haste = 2; s.tp++;
+    this.msg(s.name + ' broke free and stunned ' + k.name + '!'); this.snd('stun', k.x, k.y);
+  }
+
   // ---------- killer actions ----------
   killerAction(a) {
     const m = this.map;
     if (a.carry >= 0) {
       if (a.veil) return;
       let best = null, bd = 1.9;
-      for (const h of m.hooks) { if (this.hooks[h.id].occ >= 0) continue; const d = dist(a.x, a.y, h.x, h.y); if (d < bd) { bd = d; best = h; } }
+      for (const h of m.hooks) { if (this.hooks[h.id].occ >= 0 || this.hooks[h.id].broken > 0) continue; const d = dist(a.x, a.y, h.x, h.y); if (d < bd) { bd = d; best = h; } }
       if (best) { a.act = { type: 'hook', t: 0, dur: C.HOOK_T, hook: best.id }; this.snd('hookstart', a.x, a.y); }
       else a.act = { type: 'drop', t: 0, dur: C.DROP_T };
       return;
@@ -315,12 +362,36 @@ class Game {
           break;
         }
         case 'hatch': if (done) { a.act = null; this.escape(a, 'hatch'); } break;
+        case 'chest': {
+          const cs = this.chests[act.target];
+          if (cs.open || distRect(a.x, a.y, this.map.chests[act.target]) > a.r + 0.9) { this.endAct(a); break; }
+          cs.prog += dt / C.CHEST_T;
+          if (cs.prog >= 1) {
+            cs.open = true; this.endAct(a); a.stats.chests++;
+            if (a.item && a.item.ch > 0 && this.rnd() < 0.5) { a.item.ch = ITEMS[a.item.k].ch; this.ev({ k: 'item', to: a.id, s: ITEMS[a.item.k].name + ' refilled' }); }
+            else { a.item = newItem(rollItem(this.rnd)); this.ev({ k: 'item', to: a.id, s: 'You found a ' + ITEMS[a.item.k].name + '!' }); }
+            this.snd('chest', a.x, a.y);
+          }
+          break;
+        }
+        case 'selfheal': {
+          if (!a.item || a.item.k !== 'kit' || a.item.ch <= 0 || a.hp !== 1 || !a.inp.it) { this.endAct(a); break; }
+          a.item.ch -= dt; a.healProg += dt / C.KIT_SELF;
+          if (a.healProg >= 1) { a.healProg = 0; a.hp = 2; a.stats.heals++; this.endAct(a); this.snd('healed', a.x, a.y); }
+          break;
+        }
+        case 'sabotage': {
+          const hs = this.hooks[act.hook];
+          if (!a.item || a.item.k !== 'tb' || hs.occ >= 0 || !a.inp.it) { this.endAct(a); break; }
+          if (done) { a.act = null; hs.broken = C.SAB_T; a.item.ch = Math.max(0, a.item.ch - 10); this.snd('break', a.x, a.y); this.msg(a.name + ' sabotaged a hook'); }
+          break;
+        }
         case 'stun': if (done) { a.act = null; } break;
         case 'lunge': if (done) { a.act = null; a.cd = C.MISSCD; a.cdHit = false; } break;
         case 'pickup': {
           const s = this.actors[act.target];
           if (s.st !== 'dying') { a.act = null; s.held = false; break; }
-          if (done) { a.act = null; s.held = false; s.st = 'carried'; s.act = null; s.wiggle = 0; a.carry = s.id; this.snd('pickup', a.x, a.y); }
+          if (done) { a.act = null; s.held = false; s.st = 'carried'; s.act = null; s.wiggle = 0; a.carry = s.id; s.canStrike = this.time < s.strikeUntil; s.flOn = false; this.snd('pickup', a.x, a.y); }
           break;
         }
         case 'hook': if (done) { a.act = null; this.hookSurvivor(a, act.hook); } break;
@@ -368,12 +439,12 @@ class Game {
     const s = this.actors[k.carry]; k.carry = -1;
     if (!s || s.st !== 'carried') return;
     const h = this.map.hooks[hid];
-    if (this.hooks[hid].occ >= 0) { const p = freeSpotNear(this, k.x, k.y, k.dir, s.r); s.x = p[0]; s.y = p[1]; s.st = 'dying'; s.tp++; return; }
+    if (this.hooks[hid].occ >= 0 || this.hooks[hid].broken > 0) { const p = freeSpotNear(this, k.x, k.y, k.dir, s.r); s.x = p[0]; s.y = p[1]; s.st = 'dying'; s.tp++; return; }
     s.hookCount++; k.stats.hooks++;
     s.x = h.x; s.y = h.y; s.tp++;
     this.snd('hook', h.x, h.y);
     if (s.hookCount >= 3) { this.kill(s, 'sacrificed'); this.msg(s.name + ' was sacrificed'); return; }
-    s.st = 'hooked'; s.hookId = hid; this.hooks[hid].occ = s.id; s.tries = 0;
+    s.st = 'hooked'; s.hookId = hid; this.hooks[hid].occ = s.id; s.tries = 0; s.camp = 0; s.canStrike = false; s.strikeUntil = -1; s.endur = 0;
     if (s.hookCount === 2) s.hookProg = Math.max(s.hookProg, 0.5);
     this.msg(s.name + ' was hooked (' + (s.hookCount === 1 ? 'stage 1' : 'stage 2') + ')');
   }
@@ -388,12 +459,17 @@ class Game {
   }
   power() {
     if (this.powered) return; this.powered = true;
-    this.msg('The exit gates are powered!'); this.ev({ k: 'power' }); this.snd('power', C.MW / 2, C.MH / 2);
+    for (const s of this.survivors()) {
+      if (s.st === 'free') { if (s.hp === 1) s.hp = 2; s.haste = Math.max(s.haste, 5); }
+      else if (s.st === 'dying') { s.st = 'free'; s.hp = 1; s.haste = 5; s.tp++; }
+    }
+    this.msg('The exit gates are powered! Everyone gets a second wind.'); this.ev({ k: 'power' }); this.snd('power', C.MW / 2, C.MH / 2);
   }
 
   hit(k, s) {
-    s.act = null; s.sc = null; k.stats.hits++;
+    s.act = null; s.sc = null; s.flOn = false; k.stats.hits++;
     if (s.hp === 2) { s.hp = 1; s.haste = C.HASTE_T; this.snd('hit', s.x, s.y); }
+    else if (s.endur > 0) { s.endur = 0; s.haste = C.HASTE_T; this.snd('hit', s.x, s.y); this.msg(s.name + ' took the hit and kept going (endurance)'); }
     else { s.hp = 0; s.st = 'dying'; s.bleed = C.BLEED; s.healProg = 0; k.stats.downs++; this.snd('down', s.x, s.y); this.msg(s.name + ' is down'); }
     // healers working on this survivor are interrupted
     for (const o of this.survivors()) if (o.act && o.act.type === 'heal' && o.act.target === s.id) this.endAct(o);
@@ -419,20 +495,56 @@ class Game {
     for (const s of S) if (s.held && !(k.act && k.act.type === 'pickup' && k.act.target === s.id)) s.held = false;
     // killer timers
     if (k.cd > 0) k.cd -= dt;
+    if (k.blind > 0) k.blind -= dt;
+    if (k.blindImm > 0) k.blindImm -= dt;
+    // flashlight beams
+    let lit = false;
+    for (const s of S) {
+      if (!s.flOn || !s.item || s.item.k !== 'fl') continue;
+      s.item.ch -= dt; if (s.item.ch <= 0) { s.item.ch = 0; s.flOn = false; continue; }
+      const d = dist(s.x, s.y, k.x, k.y);
+      if (d > C.FL_RANGE || d < 0.3) continue;
+      const toK = Math.atan2(k.y - s.y, k.x - s.x);
+      if (Math.abs(angDiff(s.flAim, toK)) > C.FL_CONE) continue;
+      if (Math.abs(angDiff(k.dir, toK + PI)) > 1.1) continue;      // the beam must hit the face
+      if (!G.los(this.map, s.x, s.y, k.x, k.y)) continue;
+      lit = true; k.blindExp += dt;
+      if (k.blindExp >= C.FL_EXPOSE) {
+        if (k.veil === 2 || k.veil === 1) { k.veil = 3; k.veilT = C.VEIL_OUT; k.blindExp = 0; this.snd('unveil', k.x, k.y); this.msg(s.name + ' burned ' + k.name + ' out of the Veil'); }
+        else this.blindKiller(s, 'flashlight');
+      }
+    }
+    if (!lit && k.blindExp > 0) k.blindExp = Math.max(0, k.blindExp - dt * 0.5);
+    // firecrackers
+    for (const f of this.fcs) {
+      f.t -= dt;
+      if (f.t <= 0) {
+        this.snd('firecracker', f.x, f.y); this.noise(f.x, f.y);
+        if (dist(f.x, f.y, k.x, k.y) <= C.FC_R && G.los(this.map, f.x, f.y, k.x, k.y)) this.blindKiller(this.actors[f.by], 'firecracker');
+      }
+    }
+    this.fcs = this.fcs.filter(f => f.t > 0);
+    for (const hs of this.hooks) if (hs.broken > 0) { hs.broken -= dt; if (hs.broken <= 0) hs.broken = 0; }
     if (k.veil === 1 || k.veil === 3) { k.veilT -= dt; if (k.veilT <= 0) k.veil = k.veil === 1 ? 2 : 0; }
     // generator repair count
     for (const gs of this.gens) gs.rep = 0;
     const healers = {};
     for (const s of S) {
       if (s.act && s.act.type === 'repair') this.gens[s.act.target].rep++;
-      if (s.act && s.act.type === 'heal') healers[s.act.target] = (healers[s.act.target] || 0) + 1;
+      if (s.act && s.act.type === 'heal') {
+        let w = 1;
+        if (s.item && s.item.k === 'kit' && s.item.ch > 0) { w = 1.5; s.item.ch -= dt; }
+        healers[s.act.target] = (healers[s.act.target] || 0) + w;
+      }
     }
     const EFF = [0, 1, 1.7, 2.1, 2.2];
     for (const gs of this.gens) {
       if (gs.done) continue;
       if (gs.rep > 0 && this.egc < 0) {
         gs.regress = false;
-        const add = dt * EFF[Math.min(4, gs.rep)];
+        let tbs = 0;
+        for (const s of S) if (s.act && s.act.type === 'repair' && s.act.target === gs.id && s.item && s.item.k === 'tb' && s.item.ch > 0) { tbs++; s.item.ch -= dt; }
+        const add = dt * EFF[Math.min(4, gs.rep)] * (1 + 0.6 * tbs / gs.rep);
         gs.prog += add;
         for (const s of S) if (s.act && s.act.type === 'repair' && s.act.target === gs.id) s.stats.gens += add / gs.rep;
         if (gs.prog >= C.GEN_CH) this.completeGen(gs);
@@ -440,6 +552,8 @@ class Game {
     }
     for (const s of S) {
       if (s.haste > 0) s.haste -= dt;
+      if (s.endur > 0) s.endur -= dt;
+      if (s.st !== 'carried') s.canStrike = false;
       if (s.burst > 0) s.burst -= dt;
       if (s.exhaust > 0 && s.burst <= 0) s.exhaust -= dt;
       if (s.st === 'dying') {
@@ -447,14 +561,16 @@ class Game {
         if (s.bleed <= 0) { this.kill(s, 'bled out'); this.msg(s.name + ' bled out'); continue; }
       }
       if (s.st === 'hooked') {
-        s.hookProg += dt / (2 * C.HOOK_STAGE);
+        const camping = dist(k.x, k.y, s.x, s.y) < C.CAMP_R && k.carry < 0;
+        if (camping && s.camp < 1) { s.camp = Math.min(1, s.camp + dt / C.CAMP_T); if (s.camp >= 1) this.msg(s.name + ' can now escape the hook: the killer is camping'); }
+        if (!camping) s.hookProg += dt / (2 * C.HOOK_STAGE);
         if (s.hookCount === 1 && s.hookProg >= 0.5 && s.hookProg - dt / (2 * C.HOOK_STAGE) < 0.5) this.msg(s.name + ' is struggling on the hook');
         if (s.hookProg >= 1) { this.kill(s, 'sacrificed'); this.msg(s.name + ' was sacrificed'); continue; }
       }
       // healing progress
       const n = healers[s.id];
       if (n) {
-        s.healProg += dt / C.HEAL_T * EFF[Math.min(4, n)];
+        s.healProg += dt / C.HEAL_T * n * (n > 1.6 ? 0.85 : 1);
         if (s.healProg >= 1) {
           s.healProg = 0;
           for (const o of S) if (o.act && o.act.type === 'heal' && o.act.target === s.id) { o.stats.heals++; this.endAct(o); }
@@ -541,11 +657,14 @@ class Game {
         if (a.role === 's') {
           o.hp = a.hp; o.hk = a.hookCount; o.hpg = r1(a.hookProg); o.bl = Math.round(a.bleed); o.hl = r1(a.healProg);
           o.ex = a.exhaust > 0 ? Math.ceil(a.exhaust) : 0; o.bu = a.burst > 0 ? 1 : 0; o.ha = a.haste > 0 ? 1 : 0; o.wg = r1(a.wiggle); o.cr = a.inp.cr ? 1 : 0; o.tr = a.tries; o.hd = a.held ? 1 : 0;
-        } else { o.ca = a.carry; o.vl = a.veil; o.cd = r1(Math.max(0, a.cd)); }
+          o.it = a.item ? a.item.k : ''; o.ic = a.item ? r1(Math.max(0, a.item.ch) / ITEMS[a.item.k].ch) : 0; o.fo = a.flOn ? 1 : 0; o.fa = r1(a.flAim || 0); o.en = a.endur > 0 ? 1 : 0; o.cs = a.canStrike ? 1 : 0; o.cp = r1(a.camp);
+        } else { o.ca = a.carry; o.vl = a.veil; o.cd = r1(Math.max(0, a.cd)); o.bl = r1(Math.max(0, a.blind)); o.be = r1(Math.min(1, a.blindExp / C.FL_EXPOSE)); }
         return o;
       }),
       g: this.gens.map(g => [r1(g.prog), g.done ? 1 : 0, g.regress ? 1 : 0, g.rep]),
       p: this.pallets.map(p => p.st),
+      hb: this.hooks.map(h => h.broken > 0 ? 1 : 0),
+      ch: this.chests.map(c => c.open ? 1 : r1(c.prog) > 0 ? -r1(c.prog) : 0),
       gt: this.gates.map(g => [r1(g.prog), g.open ? 1 : 0]),
       pw: this.powered ? 1 : 0, ht: this.hatch, eg: r1(this.egc), gd: this.gensDone,
     };
@@ -648,9 +767,14 @@ function survSeesKiller(game, s, k) {
 
 function survThink(game, a, dt) {
   const ai = a.ai, inp = a.inp, k = game.killer, D = game.D, now = game.time;
-  inp.run = true; inp.cr = false; inp.pref = null;
-  if (a.st === 'carried') { if (now > (ai.wigT || 0)) { inp.wig++; ai.wigT = now + D.wig * (0.8 + game.rnd() * 0.4); } return; }
-  if (a.st === 'hooked') { if (a.hookCount === 1 && a.tries < 1 && a.hookProg > 0.35 && game.rnd() < 0.004) inp.sp++; return; }
+  inp.run = true; inp.cr = false; inp.pref = null; inp.it = false;
+  if (a.st === 'carried') {
+    if (a.canStrike) { if (!ai.strikeAt) ai.strikeAt = now + 0.8 + game.rnd() * 1.5; if (now > ai.strikeAt && game.diff !== 'easy') inp.sp++; }
+    if (now > (ai.wigT || 0)) { inp.wig++; ai.wigT = now + D.wig * (0.8 + game.rnd() * 0.4); }
+    return;
+  }
+  ai.strikeAt = 0;
+  if (a.st === 'hooked') { if (a.camp >= 1 && now > (ai.spT || 0)) { inp.sp++; ai.spT = now + 0.5; } else if (a.hookCount === 1 && a.tries < 1 && a.hookProg > 0.35 && game.rnd() < 0.004) inp.sp++; return; }
   if (a.st !== 'free' && a.st !== 'dying') return;
   const dK = dist(a.x, a.y, k.x, k.y);
   if (survSeesKiller(game, a, k) || (k.veil !== 2 && dK < 7)) { ai.kx = k.x; ai.ky = k.y; ai.kSeen = now; }
@@ -668,14 +792,23 @@ function survThink(game, a, dt) {
     else stop(a);
     return;
   }
-  if (chased || (heard && a.act && a.act.type !== 'gate')) { inp.act = false; flee(game, a, dt); return; }
+  if (chased || (heard && a.act && a.act.type !== 'gate')) { inp.act = false; useItemInChase(game, a, dK); flee(game, a, dt); return; }
   ai.flee = null;
+  if (trySave(game, a, dK)) return;
+  // patch yourself up with a med-kit when it is quiet
+  if (a.hp === 1 && a.item && a.item.k === 'kit' && a.item.ch > 0 && dK > 18 && !(a.act && a.act.type === 'heal')) { stop(a); inp.act = false; inp.it = true; return; }
   // being healed by someone: wait
   if (a.hp === 1 && game.survivors().some(o => o !== a && o.act && o.act.type === 'heal' && o.act.target === a.id)) { stop(a); inp.act = false; return; }
   if (now > (ai.goalT || 0) || !goalValid(game, a, ai.goal)) { ai.goal = chooseGoal(game, a); ai.goalT = now + 1.0; }
   const goal = ai.goal;
   if (!goal) { stop(a); inp.act = false; return; }
   inp.pref = { type: goal.type === 'gen' ? 'repair' : goal.type, id: goal.id };
+  if (goal.type === 'chest') {
+    const c = game.map.chests[goal.id];
+    if (a.act && a.act.type === 'chest') { stop(a); inp.act = true; return; }
+    if (distRect(a.x, a.y, c) <= a.r + 0.5) { stop(a); inp.act = true; return; }
+    inp.act = false; navTo(game, a, c.x + c.w / 2, c.y + c.h / 2, 0.3); return;
+  }
   if (a.act && a.act.hold) { const same = (goal.type === 'gen' && a.act.type === 'repair' && a.act.target === goal.id) || (a.act.type === goal.type && a.act.target === goal.id); if (same) { stop(a); inp.act = true; return; } inp.act = false; }
   switch (goal.type) {
     case 'gen': {
@@ -720,6 +853,7 @@ function goalValid(game, a, g) {
   if (g.type === 'gate') return game.powered;
   if (g.type === 'escape') return game.gates[g.id].open;
   if (g.type === 'hatch') return game.hatch === 1;
+  if (g.type === 'chest') return !game.chests[g.id].open && game.egc < 0;
   return false;
 }
 function chooseGoal(game, a) {
@@ -742,6 +876,12 @@ function chooseGoal(game, a) {
     const list = open.length ? open : game.map.gates;
     const g = list.slice().sort((p, q) => dist(a.x, a.y, p.sw.x, p.sw.y) - dist(a.x, a.y, q.sw.x, q.sw.y))[0];
     return game.gates[g.id].open ? { type: 'escape', id: g.id } : { type: 'gate', id: g.id };
+  }
+  // look for an item in a chest when empty-handed
+  if (!a.item || a.item.ch <= 0) {
+    let bc = null, bd = 22;
+    for (const c of game.map.chests) { if (game.chests[c.id].open) continue; const d = dist(a.x, a.y, c.x, c.y); if (d < bd && dist(k.x, k.y, c.x, c.y) > 14) { bd = d; bc = c; } }
+    if (bc) return { type: 'chest', id: bc.id };
   }
   // heal an injured teammate close by
   if (a.hp === 2) for (const s of S) if (s !== a && s.st === 'free' && s.hp === 1 && dist(a.x, a.y, s.x, s.y) < 9 && dist(k.x, k.y, s.x, s.y) > 18) return { type: 'heal', id: s.id };
@@ -772,6 +912,37 @@ function runAway(game, a, kx, ky) {
     ai.runPt = best; ai.runT = now + 1.2;
   }
   if (ai.runPt) navTo(game, a, ai.runPt[0], ai.runPt[1], 0.8, 0.6); else stop(a);
+}
+function aimNoise(game) { return (game.rnd() - 0.5) * (game.diff === 'easy' ? 0.9 : game.diff === 'normal' ? 0.35 : 0.12); }
+function useItemInChase(game, a, dK) {
+  const k = game.killer, it = a.item; if (!it || it.ch <= 0) return;
+  const see = k.veil !== 2 && G.los(game.map, a.x, a.y, k.x, k.y);
+  if (it.k === 'fl' && dK < C.FL_RANGE - 0.5 && see && k.blindImm <= 0) {
+    const toMe = Math.atan2(a.y - k.y, a.x - k.x);
+    if (Math.abs(angDiff(k.dir, toMe)) < 0.9) { a.inp.it = true; a.inp.fa = Math.atan2(k.y - a.y, k.x - a.x) + aimNoise(game); }
+  }
+  if (it.k === 'fc' && dK < 4 && see && k.blindImm <= 0) a.inp.it = true;
+}
+// go and help a teammate who is being carried: blind the killer or break the closest hook
+function trySave(game, a, dK) {
+  const k = game.killer, ai = a.ai, it = a.item, inp = a.inp;
+  if (k.carry < 0 || !it || it.ch <= 0 || dK > 18 || k.blindImm > 0) return false;
+  if (it.k === 'tb') {
+    let bh = null, bd = 1e9;
+    for (const h of game.map.hooks) { const hs = game.hooks[h.id]; if (hs.occ >= 0 || hs.broken > 0) continue; const d = dist(k.x, k.y, h.x, h.y); if (d < bd) { bd = d; bh = h; } }
+    if (!bh || dist(a.x, a.y, bh.x, bh.y) > 14 || bd > 16) return false;
+    if (dist(a.x, a.y, bh.x, bh.y) <= 1.5) { stop(a); inp.it = true; return true; }
+    navTo(game, a, bh.x, bh.y, 1.2, 0.5); return true;
+  }
+  if (it.k !== 'fl' && it.k !== 'fc') return false;
+  const see = G.los(game.map, a.x, a.y, k.x, k.y);
+  if (see && dK < (it.k === 'fl' ? 6.5 : 4.5)) {
+    stop(a);
+    inp.it = true; inp.fa = Math.atan2(k.y - a.y, k.x - a.x) + aimNoise(game);
+    return true;
+  }
+  navTo(game, a, k.x, k.y, 3.5, 0.4);
+  return true;
 }
 function loopObjects(game) {
   const m = game.map;
@@ -846,6 +1017,12 @@ function killThink(game, a, dt) {
   const ai = a.ai, inp = a.inp, D = game.D, now = game.time, m = game.map;
   inp.pref = null;
   if (a.act && a.act.type !== 'lunge') { stop(a); return; }
+  if (a.blind > 0) {       // blinded: cannot see, swings around wildly
+    ai.target = null; for (const id in ai.mem) ai.mem[id].t = -99;
+    if (a.carry >= 0) { stop(a); return; }
+    if (!ai.blindDir || game.rnd() < 0.05) ai.blindDir = game.rnd() * PI * 2;
+    inp.mx = Math.cos(ai.blindDir) * 0.5; inp.my = Math.sin(ai.blindDir) * 0.5; inp.dir = ai.blindDir; return;
+  }
   // perception
   const S = game.survivors();
   let seen = null, sd = 1e9;
@@ -861,7 +1038,8 @@ function killThink(game, a, dt) {
       const mem = ai.mem[s.id] || (ai.mem[s.id] = { first: now });
       if (now - (mem.t || -99) > 2) mem.first = now;
       mem.x = s.x; mem.y = s.y; mem.t = now; mem.vx = s.x - (s.hist.length > 3 ? s.hist[s.hist.length - 4][0] : s.x); mem.vy = s.y - (s.hist.length > 3 ? s.hist[s.hist.length - 4][1] : s.y);
-      if (now - mem.first >= D.react && d < sd) { sd = d; seen = s; }
+      const pen = s.endur > 0 ? 14 : 0;      // do not tunnel the survivor who was just rescued
+      if (now - mem.first >= D.react && d + pen < sd) { sd = d + pen; seen = s; }
     }
   }
   // veil handling
@@ -870,7 +1048,7 @@ function killThink(game, a, dt) {
   if (a.carry >= 0) {
     if (a.veil === 2) inp.rmb++;
     let best = null, bd = 1e9;
-    for (const h of m.hooks) { if (game.hooks[h.id].occ >= 0) continue; const d = dist(a.x, a.y, h.x, h.y); if (d < bd) { bd = d; best = h; } }
+    for (const h of m.hooks) { if (game.hooks[h.id].occ >= 0 || game.hooks[h.id].broken > 0) continue; const d = dist(a.x, a.y, h.x, h.y); if (d < bd) { bd = d; best = h; } }
     if (!best) { inp.sp++; return; }
     if (bd < 1.6) { stop(a); if (now > (ai.spT || 0)) { inp.sp++; ai.spT = now + 0.5; } return; }
     navTo(game, a, best.x, best.y, 1.2, 1.0); ai.lastHook = best.id; ai.afterHook = now;

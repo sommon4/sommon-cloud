@@ -12,10 +12,14 @@ const C = G.C = {
   K_SPD: 4.6, K_CARRY: 4.2, K_LUNGE: 7.0, K_CD_HIT: 1.9, K_CD_MISS: 2.6, K_VEIL: 5.4, K_VEILX: 2.3,
   LUNGE_T: 0.5, HITCD: 2.7, MISSCD: 1.5, HIT_REACH: 1.0,
   // objectives
-  GEN_CH: 80, GENS_NEED: 5, N_GENS: 7, N_HOOKS: 9,
+  GEN_CH: 72, GENS_NEED: 5, N_GENS: 7, N_HOOKS: 9, N_CHESTS: 6,
   HOOK_STAGE: 60, BLEED: 240, HEAL_T: 16, GATE_T: 20, EGC_T: 120, WIGGLE_N: 80,
   TR: 32, VIS_S: 12, VIS_K: 20, KCONE: 55 * PI / 180, K_NEAR: 4,
-  HASTE_T: 1.8, BURST_T: 3, EXHAUST_T: 40, STUN_PALLET: 2, STUN_WIGGLE: 3,
+  HASTE_T: 2.0, BURST_T: 3, EXHAUST_T: 40, STUN_PALLET: 2.5, STUN_WIGGLE: 3,
+  // items and survivor help
+  CHEST_T: 3, KIT_CH: 24, KIT_SELF: 12, FL_CH: 10, FL_RANGE: 7.5, FL_CONE: 0.32, FL_EXPOSE: 0.9, BLIND_T: 3, BLIND_IMMUNE: 12,
+  TB_CH: 30, TB_SAB_T: 3, SAB_T: 45, FC_FUSE: 0.8, FC_R: 6, ENDUR_T: 12, STRIKE_T: 40, STRIKE_STUN: 4,
+  CAMP_R: 12, CAMP_T: 20,
   // action timings (s)
   V_WIN_FAST: 0.5, V_WIN_SLOW: 1.5, V_PAL_FAST: 1.1, V_PAL_SLOW: 2.0, V_KILLER: 1.7,
   BREAK_T: 2.6, KICK_T: 1.8, PICK_T: 1.8, HOOK_T: 1.2, DROP_T: 0.6, UNHOOK_T: 1.0,
@@ -249,6 +253,16 @@ function tryGenMap(seed) {
     hooks.push({ id: hooks.length, x, y }); addSolid(r, 'hook', false);
   }
   if (hooks.length < C.N_HOOKS - 1) return null;
+  const chests = [];
+  for (let t = 0; t < 3000 && chests.length < C.N_CHESTS; t++) {
+    const horiz = rnd() < 0.5;
+    const x = rf(B + 3, MW - B - 4), y = rf(B + 3, MH - B - 4);
+    const r = { x, y, w: horiz ? 1.0 : 0.7, h: horiz ? 0.7 : 1.0 };
+    if (!freeAt(r, 1.2)) continue;
+    if (chests.some(c => dist(c.x, c.y, x, y) < 12)) continue;
+    if (gens.some(g => distRect(x, y, g) < 4) || hooks.some(h => dist(h.x, h.y, x, y) < 4)) continue;
+    chests.push({ id: chests.length, x, y, w: r.w, h: r.h }); addSolid({ x, y, w: r.w, h: r.h }, 'chest', false);
+  }
   const freePoint = (cx, cy, rad, clear, tries) => {
     for (let t = 0; t < (tries || 300); t++) {
       const x = cx + rf(-rad, rad), y = cy + rf(-rad, rad);
@@ -266,7 +280,7 @@ function tryGenMap(seed) {
   for (let g = 0; g < 2; g++) for (let i = 0; i < 2; i++) {
     const p = freePoint(far[g].cx, far[g].cy, 9, 0.8, 400); if (!p) return null; sspawn.push(p);
   }
-  const map = { MW, MH, solids, windows, pallets, gens, hooks, gates, hatch, kspawn, sspawn, zones };
+  const map = { MW, MH, solids, windows, pallets, gens, hooks, chests, gates, hatch, kspawn, sspawn, zones };
   buildDerived(map);
   if (!checkConnectivity(map)) return null;
   return map;
@@ -290,6 +304,7 @@ G.serializeMap = function (m) {
     pallets: m.pallets.map(o => Object.assign(R(o), { id: o.id, ax: o.ax })),
     gens: m.gens.map(o => Object.assign(R(o), { id: o.id })),
     hooks: m.hooks.map(o => ({ id: o.id, x: r1(o.x), y: r1(o.y) })),
+    chests: m.chests.map(o => Object.assign(R(o), { id: o.id })),
     gates: m.gates.map(g => ({ id: g.id, side: g.side, nx: g.nx, ny: g.ny, door: R(g.door), esc: R(g.esc), sw: R(g.sw) })),
     hatch: m.hatch, kspawn: m.kspawn, sspawn: m.sspawn,
   };
@@ -429,6 +444,7 @@ function checkConnectivity(map) {
   for (const h of map.hooks) if (!reach(h.x, h.y, 1.2)) return false;
   for (const g of map.gates) if (!reach(g.sw.x + 0.35, g.sw.y + 0.35, 1.2)) return false;
   if (!reach(map.hatch.x, map.hatch.y, 0.8)) return false;
+  for (const c of map.chests) if (!reach(c.x + c.w / 2, c.y + c.h / 2, 1.3)) return false;
   // also: no isolated pockets bigger than tiny ones (enclosed spaces) are fine since nothing important is there
   return true;
 }
