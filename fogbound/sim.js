@@ -7,7 +7,7 @@ const PI = Math.PI;
 
 const DIFF = {
   easy:   { kspd: 0.88, vis: 14, atk: 1.9, react: 0.6, kick: 9,    veil: false, track: false, sc: [0.15, 0.62], pal: 2.9, wig: 0.42, unhookWait: 12 },
-  normal: { kspd: 0.9, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
+  normal: { kspd: 0.87, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
   hard:   { kspd: 0.98, vis: 22, atk: 2.6, react: 0.15, kick: 0.15, veil: true,  track: true,  sc: [0.45, 0.51], pal: 4.2, wig: 0.22, unhookWait: 4 },
 };
 G.DIFF = DIFF;
@@ -24,6 +24,7 @@ class Game {
     this.map = G.genMap(this.seed);
     this.diff = DIFF[opts.diff] ? opts.diff : 'normal';
     this.D = DIFF[this.diff];
+    this.R = G.makeRules(opts.rules);
     this.rnd = G.rng32(this.seed ^ 0x9e3779b9);
     this.time = 0; this.events = []; this.over = false; this.result = null; this.scN = 0; this.tickN = 0;
     const m = this.map;
@@ -36,6 +37,7 @@ class Game {
     this.powered = false; this.hatch = 0; this.egc = -1; this.gensDone = 0;
     this.markLog = []; this.lastNoise = null;
     this.actors = [];
+    if (!this.R.ITEMS) this.chests.forEach(c => { c.open = true; });
     const roster = opts.roster || [];
     for (let id = 0; id < 5; id++) {
       const r = roster.find(x => x.slot === id) || { slot: id, bot: true };
@@ -53,8 +55,9 @@ class Game {
         stats: { gens: 0, heals: 0, unhooks: 0, hits: 0, hooks: 0, downs: 0, breaks: 0, kicks: 0, stuns: 0, checks: 0, blinds: 0, chests: 0 },
       };
       a.inp.dir = a.dir;
-      if (isK) Object.assign(a, { carry: -1, cd: 0, cdHit: false, veil: 0, veilT: 0, blind: 0, blindExp: 0, blindImm: 0 });
-      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: C.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '', item: newItem(rollItem(this.rnd)), reveal: 0, flOn: false, endur: 0, strikeUntil: -1, canStrike: false, camp: 0 });
+      if (isK) Object.assign(a, { carry: -1, cd: 0, cdHit: false, veil: 0, veilT: 0, blind: 0, blindExp: 0, blindImm: 0, chaseT: 0, chaseSeen: -99 });
+      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: this.R.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '', item: null, reveal: 0, flOn: false, endur: 0, strikeUntil: -1, canStrike: false, camp: 0 });
+      if (!isK && this.R.ITEMS) a.item = newItem(rollItem(this.rnd));
       a.ai = { mem: {}, kSeen: -99, kx: 0, ky: 0 };
       this.actors.push(a);
     }
@@ -86,11 +89,12 @@ class Game {
     if (a.act && a.act.type === 'lunge') return C.K_LUNGE;
     if (a.veil === 1 || a.veil === 3) return C.K_VEILX;
     if (a.cd > 0) return a.cdHit ? C.K_CD_HIT : C.K_CD_MISS;
-    if (a.veil === 2) return C.K_VEIL;
-    if (a.carry >= 0) return C.K_CARRY;
-    return C.K_SPD;
+    if (a.veil === 2) return this.R.K_VEIL;
+    if (a.carry >= 0) return this.R.K_CARRY;
+    return this.R.K_SPD + 0.2 * this.bloodTier(a);
   }
 
+  bloodTier(k) { return this.R.BLOODLUST ? Math.min(3, Math.floor((k.chaseT || 0) / 15)) : 0; }
   // ---------- input from a human client ----------
   setInput(id, m) {
     const a = this.actors[id]; if (!a || a.bot) return;
@@ -278,7 +282,7 @@ class Game {
   blindKiller(by, how) {
     const k = this.killer;
     if (k.blindImm > 0) return;
-    k.blind = C.BLIND_T; k.blindImm = C.BLIND_IMMUNE + C.BLIND_T; k.blindExp = 0;
+    k.blind = this.R.BLIND_T; k.blindImm = this.R.BLIND_IMMUNE + this.R.BLIND_T; k.blindExp = 0;
     if (by) by.stats.blinds++;
     this.snd('blind', k.x, k.y);
     if (k.act && (k.act.type === 'pickup' || k.act.type === 'hook' || k.act.type === 'lunge')) { const t = k.act.target; k.act = null; if (t != null && this.actors[t]) this.actors[t].held = false; }
@@ -353,7 +357,7 @@ class Game {
           const gs = this.gates[act.target];
           if (gs.open || !this.powered) { this.endAct(a); break; }
           gs.prog += dt / C.GATE_T;
-          if (gs.prog >= 1) { gs.prog = 1; gs.open = true; this.endAct(a); this.msg('An exit gate is open!'); this.snd('gate', a.x, a.y); this.noise(a.x, a.y); if (this.egc < 0) this.egc = C.EGC_T; }
+          if (gs.prog >= 1) { gs.prog = 1; gs.open = true; this.endAct(a); this.msg('An exit gate is open!'); this.snd('gate', a.x, a.y); this.noise(a.x, a.y); if (this.egc < 0) this.egc = this.R.EGC_T; }
           break;
         }
         case 'unhook': {
@@ -400,13 +404,13 @@ class Game {
           a.act = null; const s = this.actors[a.carry]; a.carry = -1;
           if (s && s.st === 'carried') { const p = freeSpotNear(this, a.x, a.y, a.dir, s.r); s.x = p[0]; s.y = p[1]; s.st = 'dying'; s.tp++; }
         } break;
-        case 'break': if (done) { a.act = null; this.pallets[act.pid].st = 2; a.stats.breaks++; this.snd('break', a.x, a.y); a.tp++; } break;
+        case 'break': if (done) { a.act = null; a.chaseT = 0; this.pallets[act.pid].st = 2; a.stats.breaks++; this.snd('break', a.x, a.y); a.tp++; } break;
         case 'kick': if (done) {
           a.act = null; const gs = this.gens[act.gid];
-          if (!gs.done) { gs.prog = Math.max(0, gs.prog - C.GEN_CH * 0.025); gs.regress = gs.prog > 0; a.stats.kicks++; this.snd('kick', a.x, a.y); }
+          if (!gs.done) { gs.prog = Math.max(0, gs.prog - this.R.GEN_CH * 0.025); gs.regress = gs.prog > 0; a.stats.kicks++; this.snd('kick', a.x, a.y); }
         } break;
         case 'closehatch': if (done) {
-          a.act = null; if (this.hatch === 1) { this.hatch = 2; this.power(); if (this.egc < 0) this.egc = C.EGC_T; this.msg('The hatch was closed. The gates are powered.'); this.snd('hatchclose', a.x, a.y); }
+          a.act = null; if (this.hatch === 1) { this.hatch = 2; this.power(); if (this.egc < 0) this.egc = this.R.EGC_T; this.msg('The hatch was closed. The gates are powered.'); this.snd('hatchclose', a.x, a.y); }
         } break;
       }
     }
@@ -423,7 +427,7 @@ class Game {
       if (o.role === 's' && o.st !== 'free' && o.st !== 'dying') continue;
       if (distRect(o.x, o.y, p) < o.r + (o.role === 'k' ? 0.35 : 0)) {
         if (o.role === 'k') {
-          o.act = { type: 'stun', t: 0, dur: C.STUN_PALLET }; o.cd = 0; o.veil = 0; a.stats.stuns++;
+          o.act = { type: 'stun', t: 0, dur: this.R.STUN_PALLET }; o.cd = 0; o.veil = 0; a.stats.stuns++;
           if (o.carry >= 0) { const s = this.actors[o.carry]; o.carry = -1; const sp = freeSpotNear(this, o.x, o.y, o.dir + PI, s.r); s.x = sp[0]; s.y = sp[1]; s.st = 'free'; s.hp = 1; s.tp++; this.msg(s.name + ' was saved by a pallet'); }
           this.snd('stun', o.x, o.y); this.msg(a.name + ' stunned ' + k.name + '!');
         }
@@ -460,18 +464,15 @@ class Game {
   }
   power() {
     if (this.powered) return; this.powered = true;
-    for (const s of this.survivors()) {
-      if (s.st === 'free') { if (s.hp === 1) s.hp = 2; s.haste = Math.max(s.haste, 5); }
-      else if (s.st === 'dying') { s.st = 'free'; s.hp = 1; s.haste = 5; s.tp++; }
-    }
-    this.msg('The exit gates are powered! Everyone gets a second wind.'); this.ev({ k: 'power' }); this.snd('power', C.MW / 2, C.MH / 2);
+    if (this.R.SECONDWIND) for (const s of this.survivors()) if (s.st === 'free') { if (s.hp === 1) s.hp = 2; s.haste = Math.max(s.haste, 3); }
+    this.msg(this.R.SECONDWIND ? 'The exit gates are powered! Survivors get a second wind.' : 'The exit gates are powered!'); this.ev({ k: 'power' }); this.snd('power', C.MW / 2, C.MH / 2);
   }
 
   hit(k, s) {
-    s.act = null; s.sc = null; s.flOn = false; k.stats.hits++;
-    if (s.hp === 2) { s.hp = 1; s.haste = C.HASTE_T; this.snd('hit', s.x, s.y); }
-    else if (s.endur > 0) { s.endur = 0; s.haste = C.HASTE_T; this.snd('hit', s.x, s.y); this.msg(s.name + ' took the hit and kept going (endurance)'); }
-    else { s.hp = 0; s.st = 'dying'; s.bleed = C.BLEED; s.healProg = 0; k.stats.downs++; this.snd('down', s.x, s.y); this.msg(s.name + ' is down'); }
+    s.act = null; s.sc = null; s.flOn = false; k.stats.hits++; k.chaseT = 0;
+    if (s.hp === 2) { s.hp = 1; s.haste = this.R.HASTE_T; this.snd('hit', s.x, s.y); }
+    else if (s.endur > 0) { s.endur = 0; s.haste = this.R.HASTE_T; this.snd('hit', s.x, s.y); this.msg(s.name + ' took the hit and kept going (endurance)'); }
+    else { s.hp = 0; s.st = 'dying'; s.bleed = this.R.BLEED; s.healProg = 0; k.stats.downs++; this.snd('down', s.x, s.y); this.msg(s.name + ' is down'); }
     // healers working on this survivor are interrupted
     for (const o of this.survivors()) if (o.act && o.act.type === 'heal' && o.act.target === s.id) this.endAct(o);
   }
@@ -496,6 +497,11 @@ class Game {
     for (const s of S) if (s.held && !(k.act && k.act.type === 'pickup' && k.act.target === s.id)) s.held = false;
     // killer timers
     if (k.cd > 0) k.cd -= dt;
+    // chase timer for bloodlust: a standing survivor close by and in sight of the killer
+    if (!k.act && k.carry < 0 && k.veil === 0 && k.blind <= 0) {
+      const near = S.some(s => s.st === 'free' && dist(s.x, s.y, k.x, k.y) < 12 && G.los(this.map, k.x, k.y, s.x, s.y));
+      if (near) { k.chaseT += dt; k.chaseSeen = this.time; } else if (this.time - k.chaseSeen > 3) k.chaseT = 0;
+    } else if (k.carry >= 0 || (k.act && k.act.type === 'stun')) k.chaseT = 0;
     if (k.blind > 0) k.blind -= dt;
     if (k.blindImm > 0) k.blindImm -= dt;
     // flashlight beams
@@ -510,7 +516,7 @@ class Game {
       if (Math.abs(angDiff(k.dir, toK + PI)) > 1.1) continue;      // the beam must hit the face
       if (!G.los(this.map, s.x, s.y, k.x, k.y)) continue;
       lit = true; k.blindExp += dt;
-      if (k.blindExp >= C.FL_EXPOSE) {
+      if (k.blindExp >= this.R.FL_EXPOSE) {
         if (k.veil === 2 || k.veil === 1) { k.veil = 3; k.veilT = C.VEIL_OUT; k.blindExp = 0; this.snd('unveil', k.x, k.y); this.msg(s.name + ' burned ' + k.name + ' out of the Veil'); }
         else this.blindKiller(s, 'flashlight');
       }
@@ -548,7 +554,7 @@ class Game {
         const add = dt * EFF[Math.min(4, gs.rep)] * (1 + 0.6 * tbs / gs.rep);
         gs.prog += add;
         for (const s of S) if (s.act && s.act.type === 'repair' && s.act.target === gs.id) s.stats.gens += add / gs.rep;
-        if (gs.prog >= C.GEN_CH) this.completeGen(gs);
+        if (gs.prog >= this.R.GEN_CH) this.completeGen(gs);
       } else if (gs.regress) { gs.prog -= dt * 0.25; if (gs.prog <= 0) { gs.prog = 0; gs.regress = false; } }
     }
     for (const s of S) {
@@ -563,10 +569,10 @@ class Game {
         if (s.bleed <= 0) { this.kill(s, 'bled out'); this.msg(s.name + ' bled out'); continue; }
       }
       if (s.st === 'hooked') {
-        const camping = dist(k.x, k.y, s.x, s.y) < C.CAMP_R && k.carry < 0;
+        const camping = this.R.CAMP && dist(k.x, k.y, s.x, s.y) < C.CAMP_R && k.carry < 0;
         if (camping && s.camp < 1) { s.camp = Math.min(1, s.camp + dt / C.CAMP_T); if (s.camp >= 1) this.msg(s.name + ' can now escape the hook: the killer is camping'); }
-        if (!camping) s.hookProg += dt / (2 * C.HOOK_STAGE);
-        if (s.hookCount === 1 && s.hookProg >= 0.5 && s.hookProg - dt / (2 * C.HOOK_STAGE) < 0.5) this.msg(s.name + ' is struggling on the hook');
+        if (!camping) s.hookProg += dt / (2 * this.R.HOOK_STAGE);
+        if (s.hookCount === 1 && s.hookProg >= 0.5 && s.hookProg - dt / (2 * this.R.HOOK_STAGE) < 0.5) this.msg(s.name + ' is struggling on the hook');
         if (s.hookProg >= 1) { this.kill(s, 'sacrificed'); this.msg(s.name + ' was sacrificed'); continue; }
       }
       // healing progress
@@ -611,13 +617,13 @@ class Game {
     }
   }
   completeGen(gs) {
-    gs.prog = C.GEN_CH; gs.done = true; gs.regress = false; this.gensDone++;
+    gs.prog = this.R.GEN_CH; gs.done = true; gs.regress = false; this.gensDone++;
     for (const s of this.survivors()) if (s.act && s.act.type === 'repair' && s.act.target === gs.id) this.endAct(s);
     const g = this.map.gens[gs.id];
     this.ev({ k: 'gen', id: gs.id }); this.snd('gendone', g.x + g.w / 2, g.y + g.h / 2);
-    const left = Math.max(0, C.GENS_NEED - this.gensDone);
+    const left = Math.max(0, this.R.GENS_NEED - this.gensDone);
     this.msg(left ? 'A generator is running. ' + left + ' left.' : 'All generators needed are running!');
-    if (this.gensDone >= C.GENS_NEED) this.power();
+    if (this.gensDone >= this.R.GENS_NEED) this.power();
   }
   resolveSC(s, r) {
     const sc = s.sc; s.sc = null; if (!sc) return;
@@ -626,8 +632,8 @@ class Game {
     if (!act) return;
     if (act.type === 'repair') {
       const gs = this.gens[act.target];
-      if (r === 2) { gs.prog = Math.min(C.GEN_CH - 0.01, gs.prog + C.GEN_CH * 0.01); s.stats.checks++; }
-      if (r === 0) { this.revealS(s); gs.prog = Math.max(0, gs.prog - C.GEN_CH * 0.1); const g = this.map.gens[gs.id]; this.noise(g.x + g.w / 2, g.y + g.h / 2); this.snd('explode', g.x + g.w / 2, g.y + g.h / 2); this.endAct(s); }
+      if (r === 2) { gs.prog = Math.min(this.R.GEN_CH - 0.01, gs.prog + this.R.GEN_CH * 0.01); s.stats.checks++; }
+      if (r === 0) { this.revealS(s); gs.prog = Math.max(0, gs.prog - this.R.GEN_CH * 0.1); const g = this.map.gens[gs.id]; this.noise(g.x + g.w / 2, g.y + g.h / 2); this.snd('explode', g.x + g.w / 2, g.y + g.h / 2); this.endAct(s); }
     } else if (act.type === 'heal') {
       const t = this.actors[act.target];
       if (r === 2) t.healProg = Math.min(0.99, t.healProg + 0.03);
@@ -650,7 +656,7 @@ class Game {
     const k = this.killer;
     const kills = S.filter(s => s.st === 'dead').length;
     this.result = {
-      kills, time: Math.round(this.time),
+      kills, time: Math.round(this.time), gch: this.R.GEN_CH,
       surv: S.map(s => ({ id: s.id, name: s.name, bot: s.bot, res: s.res, st: s.stats })),
       killer: { name: k.name, bot: k.bot, st: k.stats },
     };
@@ -669,7 +675,7 @@ class Game {
           o.hp = a.hp; o.hk = a.hookCount; o.hpg = r1(a.hookProg); o.bl = Math.round(a.bleed); o.hl = r1(a.healProg);
           o.ex = a.exhaust > 0 ? Math.ceil(a.exhaust) : 0; o.bu = a.burst > 0 ? 1 : 0; o.ha = a.haste > 0 ? 1 : 0; o.wg = r1(a.wiggle); o.cr = a.inp.cr ? 1 : 0; o.tr = a.tries; o.hd = a.held ? 1 : 0;
           o.it = a.item ? a.item.k : ''; o.ic = a.item ? r1(Math.max(0, a.item.ch) / ITEMS[a.item.k].ch) : 0; o.fo = a.flOn ? 1 : 0; o.fa = r1(a.flAim || 0); o.en = a.endur > 0 ? 1 : 0; o.cs = a.canStrike ? 1 : 0; o.cp = r1(a.camp); o.rv = a.reveal > 0 ? 1 : 0;
-        } else { o.ca = a.carry; o.vl = a.veil; o.cd = r1(Math.max(0, a.cd)); o.bl = r1(Math.max(0, a.blind)); o.be = r1(Math.min(1, a.blindExp / C.FL_EXPOSE)); }
+        } else { o.ca = a.carry; o.vl = a.veil; o.cd = r1(Math.max(0, a.cd)); o.bt = this.bloodTier(a); o.bl = r1(Math.max(0, a.blind)); o.be = r1(Math.min(1, a.blindExp / this.R.FL_EXPOSE)); }
         return o;
       }),
       g: this.gens.map(g => [r1(g.prog), g.done ? 1 : 0, g.regress ? 1 : 0, g.rep]),
@@ -1122,7 +1128,7 @@ function killThink(game, a, dt) {
   if (!ai.patrol || now > ai.patrolT || ai.patrolDone) {
     let pts;
     if (game.powered) pts = m.gates.filter(g => !game.gates[g.id].open || true).map(g => ({ x: g.sw.x + 0.35 - g.nx * 2, y: g.sw.y + 0.35 - g.ny * 2, gid: -1, w: 1 + game.gates[g.id].prog * 3 }));
-    else pts = m.gens.filter(g => !game.gens[g.id].done).map(g => ({ x: g.x + g.w / 2, y: g.y + g.h / 2, gid: g.id, w: 0.5 + game.gens[g.id].prog / C.GEN_CH * 3 }));
+    else pts = m.gens.filter(g => !game.gens[g.id].done).map(g => ({ x: g.x + g.w / 2, y: g.y + g.h / 2, gid: g.id, w: 0.5 + game.gens[g.id].prog / game.R.GEN_CH * 3 }));
     let best = null, bs = -1e9;
     for (const p of pts) {
       let sc = p.w * 10 - dist(a.x, a.y, p.x, p.y) * 0.35 + game.rnd() * 8;
@@ -1139,7 +1145,7 @@ function killThink(game, a, dt) {
     if (d < 2.4) {
       if (p.gid >= 0) {
         const gs = game.gens[p.gid];
-        if (!gs.done && !gs.regress && gs.prog / C.GEN_CH >= D.kick && a.veil === 0 && now > (ai.spT || 0)) { inp.sp++; ai.spT = now + 0.6; inp.dir = Math.atan2(p.y - a.y, p.x - a.x); stop(a); ai.patrolDone = true; return; }
+        if (!gs.done && !gs.regress && gs.prog / game.R.GEN_CH >= D.kick && a.veil === 0 && now > (ai.spT || 0)) { inp.sp++; ai.spT = now + 0.6; inp.dir = Math.atan2(p.y - a.y, p.x - a.x); stop(a); ai.patrolDone = true; return; }
       }
       ai.patrolDone = true; return;
     }

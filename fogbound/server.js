@@ -43,7 +43,7 @@ function newCode() {
 const clean = s => String(s || '').replace(/[^\p{L}\p{N} _.\-']/gu, '').trim().slice(0, 16) || 'Player';
 function send(p, o) { if (p.ws.readyState === 1) p.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
 function lobbyMsg(room) {
-  return { t: 'lobby', code: room.code, host: room.host, diff: room.diff, phase: room.phase, players: room.players.map(p => ({ pid: p.pid, name: p.name, slot: p.slot })) };
+  return { t: 'lobby', code: room.code, host: room.host, diff: room.diff, rules: room.rules, phase: room.phase, players: room.players.map(p => ({ pid: p.pid, name: p.name, slot: p.slot })) };
 }
 function broadcastLobby(room) { const m = JSON.stringify(lobbyMsg(room)); room.players.forEach(p => send(p, m)); }
 function freeSlot(room) {
@@ -68,13 +68,13 @@ function startMatch(room) {
   const roster = room.players.filter(p => p.slot >= 0).map(p => ({ slot: p.slot, name: p.name, bot: false, pid: p.pid }));
   const seed = (Math.random() * 2 ** 31) >>> 0;
   let game;
-  try { game = new G.Game({ seed, diff: room.diff, roster }); } catch (e) { console.error('game create failed', e); return; }
+  try { game = new G.Game({ seed, diff: room.diff, roster, rules: room.rules }); } catch (e) { console.error('game create failed', e); return; }
   room.game = game; room.phase = 'play'; room.tick = 0; room.evBuf = [];
   const mapData = G.serializeMap(game.map);
   const rosterOut = game.actors.map(a => ({ id: a.id, name: a.name, bot: a.bot, color: a.color, role: a.role }));
   for (const p of room.players) {
     p.actor = p.slot >= 0 ? p.slot : -1;
-    send(p, { t: 'start', map: mapData, roster: rosterOut, you: p.actor, diff: room.diff });
+    send(p, { t: 'start', map: mapData, roster: rosterOut, you: p.actor, diff: room.diff, rules: room.rules });
   }
   broadcastLobby(room);
   console.log(new Date().toISOString(), 'match start', room.code, 'humans', roster.length, 'diff', room.diff);
@@ -96,7 +96,7 @@ wss.on('connection', (ws, req) => {
         if (room) leaveRoom(p);
         if (rooms.size >= 300) { send(p, { t: 'err', msg: 'The server is full. Try again later.' }); return; }
         const code = newCode(); if (!code) return;
-        const r = { code, host: p.pid, players: [], phase: 'lobby', diff: G.DIFF[m.diff] ? m.diff : 'normal', game: null };
+        const r = { code, host: p.pid, players: [], phase: 'lobby', diff: G.DIFF[m.diff] ? m.diff : 'normal', rules: G.cleanRules(m.rules), game: null };
         rooms.set(code, r);
         p.name = clean(m.name); p.room = r; p.slot = 1; r.players.push(p);
         broadcastLobby(r);
@@ -114,7 +114,7 @@ wss.on('connection', (ws, req) => {
         if (r.phase === 'play' && r.game) {
           // join a running match as a watcher
           p.actor = -1;
-          send(p, { t: 'start', map: G.serializeMap(r.game.map), roster: r.game.actors.map(a => ({ id: a.id, name: a.name, bot: a.bot, color: a.color, role: a.role })), you: -1, diff: r.diff });
+          send(p, { t: 'start', map: G.serializeMap(r.game.map), roster: r.game.actors.map(a => ({ id: a.id, name: a.name, bot: a.bot, color: a.color, role: a.role })), you: -1, diff: r.diff, rules: r.rules });
         }
         break;
       }
@@ -127,6 +127,7 @@ wss.on('connection', (ws, req) => {
         break;
       }
       case 'diff': if (room && room.host === p.pid && G.DIFF[m.diff]) { room.diff = m.diff; broadcastLobby(room); } break;
+      case 'rules': if (room && room.host === p.pid && room.phase === 'lobby') { room.rules = G.cleanRules(m.rules); broadcastLobby(room); } break;
       case 'start': if (room && room.host === p.pid && room.phase === 'lobby') startMatch(room); break;
       case 'back': {
         if (!room) return;

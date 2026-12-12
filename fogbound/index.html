@@ -60,6 +60,13 @@ ul.r{padding-left:18px;margin:0;font-size:13px;line-height:1.6;color:#cfcac0}
 #pause{z-index:12}
 #status{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:9px;font-size:13px}
 .err{color:#ff8a8a;font-size:13px;margin-top:10px;min-height:1em}
+.rulesline{font-size:12px;color:var(--dim);margin-top:12px;line-height:1.5}
+.rule{display:grid;grid-template-columns:1fr 160px 62px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rule .lab{font-size:14px}.rule .lab small{display:block;color:var(--dim);font-size:11px}
+.rule input[type=range]{width:100%;padding:0;accent-color:#c84545}
+.rule .val{text-align:right;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.rule input[type=checkbox]{width:20px;height:20px;accent-color:#c84545;justify-self:end}
+.rule.changed .lab{color:#ffd9a0}
 @media (max-width:640px){h1.logo{font-size:38px}.cols{grid-template-columns:1fr}}
 </style>
 </head>
@@ -87,6 +94,7 @@ ul.r{padding-left:18px;margin:0;font-size:13px;line-height:1.6;color:#cfcac0}
       <input id="joincode" maxlength="5" placeholder="Room code" style="text-transform:uppercase">
       <button id="join" style="flex:0 0 120px">Join</button>
     </div>
+    <div class="rulesline"><span id="menuRules"></span> <span class="link" id="menuRulesBtn">Match settings</span></div>
     <div class="err" id="menuErr"></div>
     <p class="small" style="margin-top:14px">Empty seats are filled by bots. <span class="link" id="openHelp">How to play</span> · <label style="display:inline;text-transform:none;letter-spacing:0;margin:0"><input type="checkbox" id="autorun" style="width:auto;vertical-align:middle" checked> Run by default (hold Shift to walk)</label></p>
   </div>
@@ -103,6 +111,7 @@ ul.r{padding-left:18px;margin:0;font-size:13px;line-height:1.6;color:#cfcac0}
     <div class="row">
       <div><label for="ldiff">Bot skill</label><select id="ldiff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></div>
     </div>
+    <div class="rulesline"><span id="lobbyRules"></span> <span class="link" id="lobbyRulesBtn">Match settings</span></div>
     <div class="btns">
       <button class="ghost" id="leave">Leave</button>
       <button class="primary" id="start">Start match</button>
@@ -151,12 +160,23 @@ ul.r{padding-left:18px;margin:0;font-size:13px;line-height:1.6;color:#cfcac0}
           <li>Yellow rings show loud noises: failed skill checks, fast vaults, dropped pallets.</li>
           <li>A dropped pallet that hits you stuns you. Flashlights and firecrackers blind you.</li>
           <li>Do not camp: if you stay near a hooked survivor, they can escape.</li>
+          <li><b>Bloodlust:</b> every 15 s of chasing without a hit makes you faster (up to 3 levels). A hit, a stun or a broken pallet resets it.</li>
           <li>When one survivor is left, a hatch opens. Close it to start the end game.</li>
           <li>If every survivor left is down or hooked, you win at once.</li>
         </ul>
       </div>
     </div>
     <div class="btns"><button class="primary wide" id="closeHelp">Got it</button></div>
+  </div>
+</div>
+
+<div id="rules" class="screen hidden">
+  <div class="card" style="width:min(620px,96vw);max-height:92vh;overflow:auto">
+    <h2 style="margin:0 0 4px">Match settings</h2>
+    <p class="small" id="rulesNote" style="margin-top:0"></p>
+    <div class="row"><div><label for="preset">Preset</label><select id="preset"></select></div></div>
+    <div id="rulesBody"></div>
+    <div class="btns"><button id="rulesReset">Reset to default</button><button class="primary" id="rulesDone">Done</button></div>
   </div>
 </div>
 

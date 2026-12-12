@@ -17,7 +17,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('fog_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('fog_' + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
 };
-const settings = { name: store.get('name', ''), autorun: store.get('autorun', true), muted: store.get('muted', false), diff: store.get('diff', 'normal') };
+const settings = { rules: G.cleanRules(store.get('rules', {})), name: store.get('name', ''), autorun: store.get('autorun', true), muted: store.get('muted', false), diff: store.get('diff', 'normal') };
 $('name').value = settings.name; $('autorun').checked = settings.autorun; $('diff').value = settings.diff;
 $('mute').textContent = 'Sound: ' + (settings.muted ? 'off' : 'on');
 const myName = () => ($('name').value.trim() || 'Player').slice(0, 16);
@@ -26,7 +26,7 @@ $('autorun').addEventListener('change', () => { settings.autorun = $('autorun').
 $('diff').addEventListener('change', () => store.set('diff', $('diff').value));
 
 // ---------------- screens ----------------
-const screens = ['menu', 'lobby', 'help', 'pause', 'end'];
+const screens = ['menu', 'lobby', 'help', 'pause', 'end', 'rules'];
 function show(id) { for (const s of screens) $(s).classList.toggle('hidden', s !== id); }
 function hideAll() { for (const s of screens) $(s).classList.add('hidden'); }
 let helpBack = 'menu';
@@ -34,6 +34,60 @@ $('openHelp').onclick = () => { helpBack = 'menu'; show('help'); };
 $('closeHelp').onclick = () => { if (helpBack === 'pause') show('pause'); else show(helpBack); };
 $('pHelp').onclick = () => { helpBack = 'pause'; show('help'); };
 function status(t, ms) { const el = $('status'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(status.tm); if (ms) status.tm = setTimeout(() => el.classList.add('hidden'), ms); }
+
+// ---------------- match settings ----------------
+let rulesMode = 'offline';
+function rulesNow() { return rulesMode === 'lobby' && Net.lobby ? G.cleanRules(Net.lobby.rules) : settings.rules; }
+function rulesEditable() { return rulesMode === 'offline' || (Net.lobby && Net.lobby.host === Net.pid); }
+function updateRuleLines() {
+  $('menuRules').textContent = G.rulesSummary(settings.rules) + '.';
+  if (Net.lobby) $('lobbyRules').textContent = G.rulesSummary(Net.lobby.rules) + '.';
+}
+function presetOf(r) {
+  for (const k in G.PRESETS) { const want = G.cleanRules(G.PRESETS[k].v); if (G.RULE_DEFS.every(d => want[d.k] === r[d.k])) return k; }
+  return 'custom';
+}
+function setRules(r) {
+  r = G.cleanRules(r);
+  if (rulesMode === 'offline') { settings.rules = r; store.set('rules', r); updateRuleLines(); renderRules(); }
+  else { Net.send({ t: 'rules', rules: r }); if (Net.lobby) { Net.lobby.rules = r; updateRuleLines(); } renderRules(true); }
+}
+function renderRules(keepFocus) {
+  const r = rulesNow(), ed = rulesEditable(), def = G.cleanRules({});
+  $('rulesNote').textContent = rulesMode === 'offline' ? 'These settings are for matches against bots on this computer.' : ed ? 'You are the host. Everyone in the room plays with these settings.' : 'Only the host can change these settings.';
+  const sel = $('preset');
+  sel.innerHTML = Object.keys(G.PRESETS).map(k => '<option value="' + k + '">' + G.PRESETS[k].label + '</option>').join('') + '<option value="custom">Custom</option>';
+  sel.value = presetOf(r); sel.disabled = !ed;
+  if (keepFocus && document.activeElement && document.activeElement.closest && document.activeElement.closest('#rulesBody')) {
+    for (const d of G.RULE_DEFS) { const el = document.getElementById('rv_' + d.k); if (el) el.textContent = d.type === 'bool' ? '' : r[d.k] + d.unit; }
+    return;
+  }
+  const body = $('rulesBody'); body.innerHTML = '';
+  for (const d of G.RULE_DEFS) {
+    const row = document.createElement('div'); row.className = 'rule' + (r[d.k] !== def[d.k] ? ' changed' : '');
+    const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = d.label;
+    if (d.hint) { const h = document.createElement('small'); h.textContent = d.hint + ' · default ' + (d.type === 'bool' ? (d.def ? 'on' : 'off') : d.def + d.unit); lab.appendChild(h); }
+    else { const h = document.createElement('small'); h.textContent = 'default ' + (d.type === 'bool' ? (d.def ? 'on' : 'off') : d.def + d.unit); lab.appendChild(h); }
+    row.appendChild(lab);
+    const inp = document.createElement('input'); inp.disabled = !ed;
+    const val = document.createElement('div'); val.className = 'val'; val.id = 'rv_' + d.k;
+    if (d.type === 'bool') { inp.type = 'checkbox'; inp.checked = r[d.k]; inp.onchange = () => setRules(Object.assign({}, rulesNow(), { [d.k]: inp.checked })); row.appendChild(document.createElement('div')); row.appendChild(inp); }
+    else {
+      inp.type = 'range'; inp.min = d.min; inp.max = d.max; inp.step = d.step; inp.value = r[d.k]; val.textContent = r[d.k] + d.unit;
+      inp.oninput = () => { val.textContent = inp.value + d.unit; };
+      inp.onchange = () => setRules(Object.assign({}, rulesNow(), { [d.k]: +inp.value }));
+      row.appendChild(inp); row.appendChild(val);
+    }
+    body.appendChild(row);
+  }
+}
+function openRules(mode) { rulesMode = mode; renderRules(); show('rules'); }
+$('preset').onchange = () => { const k = $('preset').value; if (G.PRESETS[k]) setRules(G.PRESETS[k].v); };
+$('rulesReset').onclick = () => setRules({});
+$('rulesDone').onclick = () => show(rulesMode === 'lobby' && Net.lobby ? 'lobby' : 'menu');
+$('menuRulesBtn').onclick = () => openRules('offline');
+$('lobbyRulesBtn').onclick = () => openRules('lobby');
+setTimeout(updateRuleLines, 0);
 
 // ---------------- audio (all synthesised) ----------------
 const Snd = {
@@ -182,7 +236,7 @@ const Net = {
     switch (m.t) {
       case 'hello': this.pid = m.pid; break;
       case 'err': $('menuErr').textContent = m.msg; $('lobbyErr').textContent = m.msg; status(m.msg, 3000); break;
-      case 'lobby': this.lobby = m; if (!S || S.over) { if (S && S.over && !$('end').classList.contains('hidden')) { /* keep end screen until player clicks */ } else { endMatch(); renderLobby(); show('lobby'); } } break;
+      case 'lobby': this.lobby = m; updateRuleLines(); if (!$('rules').classList.contains('hidden') && rulesMode === 'lobby') { renderRules(true); break; } if (!S || S.over) { if (S && S.over && !$('end').classList.contains('hidden')) { /* keep end screen until player clicks */ } else { endMatch(); renderLobby(); show('lobby'); } } break;
       case 'start': startOnline(m); break;
       case 's': if (S && S.mode === 'online') onState(m.s, m.e || []); break;
     }
@@ -210,7 +264,7 @@ function renderLobby() {
   const spect = L.players.filter(p => p.slot < 0);
   if (spect.length) { const d = document.createElement('div'); d.className = 'small'; d.textContent = 'Watching: ' + spect.map(p => p.name).join(', '); box.appendChild(d); }
 }
-$('create').onclick = () => { $('menuErr').textContent = ''; Snd.init(); store.set('name', myName()); Net.open(() => Net.send({ t: 'create', name: myName(), diff: $('diff').value })); };
+$('create').onclick = () => { $('menuErr').textContent = ''; Snd.init(); store.set('name', myName()); Net.open(() => Net.send({ t: 'create', name: myName(), diff: $('diff').value, rules: settings.rules })); };
 $('join').onclick = () => {
   $('menuErr').textContent = ''; Snd.init(); store.set('name', myName());
   const code = $('joincode').value.trim().toUpperCase(); if (!code) { $('menuErr').textContent = 'Type a room code.'; return; }
@@ -237,7 +291,7 @@ let OFF = null;        // offline simulation
 function setupMatch(info) {
   const map = info.map;
   S = {
-    mode: info.mode, map, me: info.you, roster: info.roster, diff: info.diff,
+    mode: info.mode, map, me: info.you, roster: info.roster, diff: info.diff, R: G.makeRules(info.rules),
     role: info.you === 0 ? 'k' : info.you > 0 ? 's' : 'x',
     view: { map, pallets: map.pallets.map(() => ({ st: 0 })), gates: map.gates.map(() => ({ open: false })) },
     snaps: [], last: null, px: 0, py: 0, pdir: 0, aim: 0, lastTp: -1, inited: false,
@@ -265,10 +319,10 @@ function startOffline(role) {
   const diff = $('diff').value;
   const slot = role === 'k' ? 0 : 1 + Math.floor(Math.random() * 4);
   const seed = (Math.random() * 2 ** 31) >>> 0;
-  const game = new G.Game({ seed, diff, roster: [{ slot, name: myName(), bot: false }] });
+  const game = new G.Game({ seed, diff, rules: settings.rules, roster: [{ slot, name: myName(), bot: false }] });
   const roster = game.actors.map(a => ({ id: a.id, name: a.name, bot: a.bot, color: a.color, role: a.role }));
   endMatch();
-  setupMatch({ mode: 'offline', map: game.map, you: slot, roster, diff });
+  setupMatch({ mode: 'offline', map: game.map, you: slot, roster, diff, rules: settings.rules });
   OFF = { game, role, last: performance.now(), acc: 0 };
   OFF.timer = setInterval(() => {
     const now = performance.now(); OFF.acc += Math.min(0.25, (now - OFF.last) / 1000); OFF.last = now;
@@ -280,7 +334,7 @@ function startOffline(role) {
 function startOnline(m) {
   const map = m.map; G.buildDerived(map);
   endMatch();
-  setupMatch({ mode: 'online', map, you: m.you, roster: m.roster, diff: m.diff });
+  setupMatch({ mode: 'online', map, you: m.you, roster: m.roster, diff: m.diff, rules: m.rules });
 }
 $('soloS').onclick = () => startOffline('s');
 $('soloK').onclick = () => startOffline('k');
@@ -565,7 +619,7 @@ function rock(r) {
 }
 function genPiece(g, gs, now) {
   const X = wx(g.x), X2 = wx(g.x + g.w), Y0 = wy(g.y), Y1 = wy(g.y + g.h), w = X2 - X, hh = 14;
-  const prog = gs[0] / C.GEN_CH, done = gs[1], reg = gs[2], rep = gs[3];
+  const prog = gs[0] / S.R.GEN_CH, done = gs[1], reg = gs[2], rep = gs[3];
   const jx = rep && !done ? (Math.random() < 0.5 ? 1 : 0) : 0;
   oval(Math.round((X + X2) / 2) + 2, Y1, Math.round(w / 2) + 2, 3, 'rgba(0,0,0,0.45)');
   const x = X + jx;
@@ -868,7 +922,7 @@ function draw(now, dt) {
     const gs = snap.g[i], gx = g.x + g.w / 2, gy = g.y + g.h / 2;
     if (gs[1] || dist(v.x, v.y, gx, gy) > 7) return;
     const X = wx(g.x) - 2, Y = wy(g.y) - 26, w = wx(g.x + g.w) - wx(g.x) + 4;
-    R(X - 1, Y - 1, w + 2, 4, '#0b0c10'); R(X, Y, w, 2, '#2a2620'); R(X, Y, Math.round(w * gs[0] / C.GEN_CH), 2, gs[2] ? '#e2553a' : '#f0d070');
+    R(X - 1, Y - 1, w + 2, 4, '#0b0c10'); R(X, Y, w, 2, '#2a2620'); R(X, Y, Math.round(w * gs[0] / S.R.GEN_CH), 2, gs[2] ? '#e2553a' : '#f0d070');
   });
   // bars over actors
   for (const [a, p] of actorsDrawn) {
@@ -890,7 +944,7 @@ function draw(now, dt) {
   }
   if (isK) drawNoiseArrows(v, now);
   if (isK && v.a) {
-    if (v.a.bl > 0) { ctx.fillStyle = 'rgba(255,252,235,' + Math.min(0.92, 0.35 + v.a.bl / C.BLIND_T * 0.6).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.fillStyle = '#5a4a2a'; ctx.font = '800 22px system-ui'; ctx.fillText('BLINDED', W / 2, H / 2 - 60); }
+    if (v.a.bl > 0) { ctx.fillStyle = 'rgba(255,252,235,' + Math.min(0.92, 0.35 + v.a.bl / S.R.BLIND_T * 0.6).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.fillStyle = '#5a4a2a'; ctx.font = '800 22px system-ui'; ctx.fillText('BLINDED', W / 2, H / 2 - 60); }
     else if (v.a.be > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7); g.addColorStop(0, 'rgba(255,255,230,0)'); g.addColorStop(1, 'rgba(255,255,230,' + (v.a.be * 0.6).toFixed(2) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
   heartbeat(v, A, now);
@@ -982,9 +1036,9 @@ function drawHUD(v, snap, now) {
   const A = snap.a, sc = Math.min(1.15, Math.max(0.8, H / 900));
   // generators
   panel(14, 14, 230 * sc, 62 * sc);
-  const left = Math.max(0, C.GENS_NEED - snap.gd);
+  const left = Math.max(0, S.R.GENS_NEED - snap.gd);
   txt(snap.pw ? 'EXIT GATES POWERED' : 'GENERATORS', 26, 30 * sc, 12 * sc, snap.pw ? '#ffd25a' : '#a9a5ad', 'left', 700);
-  for (let i = 0; i < C.GENS_NEED; i++) {
+  for (let i = 0; i < S.R.GENS_NEED; i++) {
     const done = i < snap.gd, x = 26 + i * 34 * sc, y = 44 * sc;
     ctx.fillStyle = done ? '#ffd76a' : 'rgba(255,255,255,0.12)'; ctx.fillRect(x, y, 26 * sc, 18 * sc);
     ctx.fillStyle = done ? '#7a5a10' : 'rgba(0,0,0,0.4)'; ctx.fillRect(x + 4 * sc, y + 4 * sc, 18 * sc, 4 * sc);
@@ -995,7 +1049,7 @@ function drawHUD(v, snap, now) {
     const w = Math.min(420, W * 0.4), x = W / 2 - w / 2;
     panel(x - 10, 12, w + 20, 44);
     txt('THE FOG CLOSES IN  ' + Math.floor(snap.eg / 60) + ':' + String(Math.floor(snap.eg % 60)).padStart(2, '0'), W / 2, 26, 13, '#ff9a8a', 'center', 800);
-    hbar(x, 38, w, 8, snap.eg / C.EGC_T, '#b0202a');
+    hbar(x, 38, w, 8, snap.eg / S.R.EGC_T, '#b0202a');
   }
   if (snap.ht === 1 && v.role === 's') txt('The hatch is open. Find it.', W / 2, snap.eg >= 0 ? 72 : 30, 14, '#b9cbff', 'center', 700);
   // survivor list
@@ -1042,7 +1096,7 @@ function drawPrompts(v, snap, now) {
     else if (me.ac) {
       const names = { repair: 'Repairing', heal: 'Healing', gate: 'Opening gate', unhook: 'Rescuing', vault: 'Vaulting', pdrop: 'Dropping pallet', hatch: 'Jumping in', chest: 'Searching the chest', selfheal: 'Healing yourself', sabotage: 'Sabotaging the hook' };
       label = names[me.ac] || '';
-      if (me.ac === 'repair') prog = snap.g[me.at][0] / C.GEN_CH; else if (me.ac === 'selfheal') prog = me.hl; else if (me.ac === 'chest') prog = Math.abs(snap.ch[me.at] || 0); else if (me.ac === 'heal') prog = snap.a[me.at].hl; else if (me.ac === 'gate') prog = snap.gt[me.at][0]; else prog = me.ap;
+      if (me.ac === 'repair') prog = snap.g[me.at][0] / S.R.GEN_CH; else if (me.ac === 'selfheal') prog = me.hl; else if (me.ac === 'chest') prog = Math.abs(snap.ch[me.at] || 0); else if (me.ac === 'heal') prog = snap.a[me.at].hl; else if (me.ac === 'gate') prog = snap.gt[me.at][0]; else prog = me.ap;
     } else {
       const P = [];
       const x = S.px, y = S.py;
@@ -1064,7 +1118,7 @@ function drawPrompts(v, snap, now) {
       col = '#ffffff';
     }
     // item slot
-    {
+    if (S.R.ITEMS) {
       const iw = 230, ix = W - iw - 16, iy = H - 98;
       panel(ix, iy, iw, 40);
       const names = { kit: 'Med-kit', fl: 'Flashlight', tb: 'Toolbox', fc: 'Firecracker' };
@@ -1105,6 +1159,7 @@ function drawPrompts(v, snap, now) {
     const vtxt = me.vl === 2 ? 'VEILED · click to strike out' : me.vl === 1 ? 'Veiling…' : me.vl === 3 ? 'Leaving the veil…' : (me.ca >= 0 ? 'Veil (not while carrying)' : '[Right mouse] Veil');
     txt(vtxt, exx + exw / 2, exy + 19, 13, me.vl ? '#b9a8ff' : '#ccc', 'center', 700);
     if (me.cd > 0) txt(me.cd > 1.6 ? 'Wiping the blade…' : 'Recovering…', W / 2, H - 70, 13, '#aaa', 'center', 600);
+    if (me.bt > 0) { panel(exx, exy - 46, exw, 38); txt('BLOODLUST ' + ['', 'I', 'II', 'III'][me.bt] + '  +' + (me.bt * 0.2).toFixed(1) + ' m/s', exx + exw / 2, exy - 27, 13, '#ff5a5a', 'center', 800); }
   }
   if (label) txt(label, cx, by, 18, col, 'center', 700);
   if (prog >= 0) hbar(cx - 160, by + 16, 320, 10, prog, col);
@@ -1156,7 +1211,7 @@ function showEnd() {
   for (const s of r.surv) {
     const tr = document.createElement('tr');
     const cls = s.res === 'escaped' ? 'res-escaped' : 'res-dead';
-    const cells = [s.name + (s.id === me ? ' (you)' : '') + (s.bot ? ' · bot' : ''), label[s.res] || s.res, Math.round(s.st.gens / C.GEN_CH * 100) + '%', s.st.heals, s.st.unhooks];
+    const cells = [s.name + (s.id === me ? ' (you)' : '') + (s.bot ? ' · bot' : ''), label[s.res] || s.res, Math.round(s.st.gens / (r.gch || S.R.GEN_CH) * 100) + '%', s.st.heals, s.st.unhooks];
     cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 1) td.className = cls; tr.appendChild(td); });
     rows.appendChild(tr);
   }

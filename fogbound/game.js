@@ -12,12 +12,12 @@ const C = G.C = {
   K_SPD: 4.6, K_CARRY: 4.2, K_LUNGE: 7.0, K_CD_HIT: 1.9, K_CD_MISS: 2.6, K_VEIL: 5.4, K_VEILX: 2.3,
   LUNGE_T: 0.5, HITCD: 2.7, MISSCD: 1.5, HIT_REACH: 1.0,
   // objectives
-  GEN_CH: 72, GENS_NEED: 5, N_GENS: 7, N_HOOKS: 9, N_CHESTS: 6,
+  GEN_CH: 80, GENS_NEED: 5, N_GENS: 7, N_HOOKS: 9, N_CHESTS: 6,
   HOOK_STAGE: 60, BLEED: 240, HEAL_T: 16, GATE_T: 20, EGC_T: 120, WIGGLE_N: 80,
   TR: 32, VIS_S: 12, VIS_K: 20, KCONE: 55 * PI / 180, K_NEAR: 4,
-  HASTE_T: 2.0, BURST_T: 3, EXHAUST_T: 40, STUN_PALLET: 2.5, STUN_WIGGLE: 3,
+  HASTE_T: 1.8, BURST_T: 3, EXHAUST_T: 40, STUN_PALLET: 2.0, STUN_WIGGLE: 3,
   // items and survivor help
-  CHEST_T: 3, KIT_CH: 24, KIT_SELF: 12, FL_CH: 10, FL_RANGE: 7.5, FL_CONE: 0.32, FL_EXPOSE: 0.9, BLIND_T: 3, BLIND_IMMUNE: 12,
+  CHEST_T: 3, KIT_CH: 24, KIT_SELF: 12, FL_CH: 10, FL_RANGE: 7.5, FL_CONE: 0.32, FL_EXPOSE: 1.2, BLIND_T: 2.5, BLIND_IMMUNE: 15,
   TB_CH: 30, TB_SAB_T: 3, SAB_T: 45, FC_FUSE: 0.8, FC_R: 6, ENDUR_T: 12, STRIKE_T: 40, STRIKE_STUN: 4,
   CAMP_R: 12, CAMP_T: 20, REVEAL_T: 4, LOCKOUT_T: 3,
   // action timings (s)
@@ -26,11 +26,56 @@ const C = G.C = {
   HATCH_T: 0.6, CLOSEHATCH_T: 1.0, PDROP_T: 0.3, VEIL_IN: 1.5, VEIL_OUT: 1.2,
   SC_EVERY: 6, SELF_UNHOOK: 0.04,
 };
+
+// ---------- match settings the host can change ----------
+G.RULE_DEFS = [
+  { k: 'genTime', label: 'Generator repair time', unit: 's', min: 40, max: 150, step: 5, def: 80, hint: 'one survivor, no bonuses' },
+  { k: 'gensNeed', label: 'Generators needed', unit: '', min: 2, max: 7, step: 1, def: 5 },
+  { k: 'killerSpeed', label: 'Killer speed', unit: '%', min: 100, max: 130, step: 1, def: 115, hint: 'of survivor running speed' },
+  { k: 'hookStage', label: 'Time per hook stage', unit: 's', min: 20, max: 120, step: 5, def: 60 },
+  { k: 'palletStun', label: 'Pallet stun', unit: 's', min: 0.5, max: 4, step: 0.5, def: 2 },
+  { k: 'blindTime', label: 'Blind time (flashlight, firecracker)', unit: 's', min: 0.5, max: 5, step: 0.5, def: 2.5 },
+  { k: 'egc', label: 'End game timer', unit: 's', min: 30, max: 240, step: 10, def: 120 },
+  { k: 'bleed', label: 'Bleed-out time', unit: 's', min: 60, max: 300, step: 10, def: 240 },
+  { k: 'items', label: 'Survivor items and chests', type: 'bool', def: true },
+  { k: 'antiCamp', label: 'Anti-camp (hooked survivor can escape a camper)', type: 'bool', def: true },
+  { k: 'bloodlust', label: 'Bloodlust (killer gets faster in long chases)', type: 'bool', def: true },
+  { k: 'secondWind', label: 'Gates powered: injured survivors heal', type: 'bool', def: true },
+];
+G.PRESETS = {
+  survivor: { label: 'Survivor-friendly', v: { genTime: 60, killerSpeed: 112, hookStage: 75, palletStun: 2.5, blindTime: 3.5, bloodlust: false } },
+  balanced: { label: 'Balanced (default)', v: {} },
+  killer: { label: 'Killer-friendly', v: { genTime: 100, killerSpeed: 118, hookStage: 50, palletStun: 1.5, blindTime: 2, bleed: 180, secondWind: false } },
+  quick: { label: 'Quick match', v: { genTime: 45, gensNeed: 3, hookStage: 40, egc: 60, bleed: 120 } },
+};
+G.cleanRules = function (raw) {
+  const r = {};
+  raw = raw && typeof raw === 'object' ? raw : {};
+  for (const d of G.RULE_DEFS) {
+    if (d.type === 'bool') r[d.k] = raw[d.k] === undefined ? d.def : !!raw[d.k];
+    else { let v = +raw[d.k]; if (!isFinite(v)) v = d.def; v = Math.round(clamp(v, d.min, d.max) / d.step) * d.step; r[d.k] = +v.toFixed(2); }
+  }
+  return r;
+};
+G.makeRules = function (raw) {
+  const r = G.cleanRules(raw);
+  const kspd = C.S_RUN * r.killerSpeed / 100, km = kspd / C.K_SPD;
+  return Object.assign({}, C, {
+    rules: r, GEN_CH: r.genTime, GENS_NEED: Math.min(r.gensNeed, C.N_GENS), K_SPD: kspd, K_CARRY: C.K_CARRY * km, K_VEIL: C.K_VEIL * km,
+    HOOK_STAGE: r.hookStage, STUN_PALLET: r.palletStun, BLIND_T: r.blindTime, EGC_T: r.egc, BLEED: r.bleed,
+    ITEMS: r.items, CAMP: r.antiCamp, BLOODLUST: r.bloodlust, SECONDWIND: r.secondWind,
+  });
+};
+G.rulesSummary = function (r) {
+  r = G.cleanRules(r);
+  return r.gensNeed + ' gens × ' + r.genTime + ' s · killer ' + r.killerSpeed + '% · hook ' + r.hookStage + ' s · stun ' + r.palletStun + ' s' + (r.items ? '' : ' · no items') + (r.antiCamp ? '' : ' · no anti-camp') + (r.bloodlust ? '' : ' · no bloodlust');
+};
 G.SURV_COLORS = ['#e0a458', '#6cc4a1', '#8fa8ff', '#e07aa8'];
 G.SURV_NAMES = ['Ana', 'Ravi', 'Mei', 'Tom'];
 G.KILLER_NAME = 'The Hollow';
 
 // ---------- small utils ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 function rng32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -41,7 +86,6 @@ function rng32(seed) {
   };
 }
 G.rng32 = rng32;
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 G.clamp = clamp; G.dist = dist; G.angDiff = angDiff;
