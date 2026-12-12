@@ -7,7 +7,7 @@ const PI = Math.PI;
 
 const DIFF = {
   easy:   { kspd: 0.88, vis: 14, atk: 1.9, react: 0.6, kick: 9,    veil: false, track: false, sc: [0.15, 0.62], pal: 2.9, wig: 0.42, unhookWait: 12 },
-  normal: { kspd: 0.92, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
+  normal: { kspd: 0.9, vis: 18, atk: 2.4, react: 0.35, kick: 0.45, veil: true,  track: true,  sc: [0.25, 0.65], pal: 3.8, wig: 0.30, unhookWait: 7 },
   hard:   { kspd: 0.98, vis: 22, atk: 2.6, react: 0.15, kick: 0.15, veil: true,  track: true,  sc: [0.45, 0.51], pal: 4.2, wig: 0.22, unhookWait: 4 },
 };
 G.DIFF = DIFF;
@@ -54,7 +54,7 @@ class Game {
       };
       a.inp.dir = a.dir;
       if (isK) Object.assign(a, { carry: -1, cd: 0, cdHit: false, veil: 0, veilT: 0, blind: 0, blindExp: 0, blindImm: 0 });
-      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: C.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '', item: newItem(rollItem(this.rnd)), flOn: false, endur: 0, strikeUntil: -1, canStrike: false, camp: 0 });
+      else Object.assign(a, { hp: 2, hookCount: 0, hookProg: 0, hookId: -1, bleed: C.BLEED, healProg: 0, haste: 0, burst: 0, exhaust: 0, wiggle: 0, wigT: 0, tries: 0, sc: null, res: '', item: newItem(rollItem(this.rnd)), reveal: 0, flOn: false, endur: 0, strikeUntil: -1, canStrike: false, camp: 0 });
       a.ai = { mem: {}, kSeen: -99, kx: 0, ky: 0 };
       this.actors.push(a);
     }
@@ -261,6 +261,7 @@ class Game {
     this.msg(s.name + ' wiggled free'); this.snd('stun', k.x, k.y);
   }
 
+  revealS(s) { s.reveal = C.REVEAL_T; this.ev({ k: 'reveal', id: s.id }); }
   // ---------- items ----------
   useItem(a, i) {
     const it = a.item;
@@ -553,6 +554,7 @@ class Game {
     for (const s of S) {
       if (s.haste > 0) s.haste -= dt;
       if (s.endur > 0) s.endur -= dt;
+      if (s.reveal > 0) s.reveal -= dt;
       if (s.st !== 'carried') s.canStrike = false;
       if (s.burst > 0) s.burst -= dt;
       if (s.exhaust > 0 && s.burst <= 0) s.exhaust -= dt;
@@ -625,15 +627,24 @@ class Game {
     if (act.type === 'repair') {
       const gs = this.gens[act.target];
       if (r === 2) { gs.prog = Math.min(C.GEN_CH - 0.01, gs.prog + C.GEN_CH * 0.01); s.stats.checks++; }
-      if (r === 0) { gs.prog = Math.max(0, gs.prog - C.GEN_CH * 0.1); const g = this.map.gens[gs.id]; this.noise(g.x + g.w / 2, g.y + g.h / 2); this.snd('explode', g.x + g.w / 2, g.y + g.h / 2); this.endAct(s); }
+      if (r === 0) { this.revealS(s); gs.prog = Math.max(0, gs.prog - C.GEN_CH * 0.1); const g = this.map.gens[gs.id]; this.noise(g.x + g.w / 2, g.y + g.h / 2); this.snd('explode', g.x + g.w / 2, g.y + g.h / 2); this.endAct(s); }
     } else if (act.type === 'heal') {
       const t = this.actors[act.target];
       if (r === 2) t.healProg = Math.min(0.99, t.healProg + 0.03);
-      if (r === 0) { t.healProg = Math.max(0, t.healProg - 0.1); this.noise(s.x, s.y); this.snd('fail', s.x, s.y); this.endAct(s); }
+      if (r === 0) { this.revealS(s); t.healProg = Math.max(0, t.healProg - 0.1); this.noise(s.x, s.y); this.snd('fail', s.x, s.y); this.endAct(s); }
     }
   }
   checkOver() {
     const S = this.survivors();
+    // nobody is standing and nobody is being carried (no wiggle, no break-free): the killer wins now
+    const alive = S.filter(s => ALIVE[s.st]);
+    if (alive.length && !alive.some(s => s.st === 'free' || s.st === 'carried')) {
+      this.lockout = (this.lockout || 0) + 1 / 30;
+      if (this.lockout >= C.LOCKOUT_T) {
+        for (const s of alive) this.kill(s, 'sacrificed');
+        this.msg('No survivor can stand. The killer wins.');
+      }
+    } else this.lockout = 0;
     if (S.some(s => ALIVE[s.st])) return;
     this.over = true;
     const k = this.killer;
@@ -657,7 +668,7 @@ class Game {
         if (a.role === 's') {
           o.hp = a.hp; o.hk = a.hookCount; o.hpg = r1(a.hookProg); o.bl = Math.round(a.bleed); o.hl = r1(a.healProg);
           o.ex = a.exhaust > 0 ? Math.ceil(a.exhaust) : 0; o.bu = a.burst > 0 ? 1 : 0; o.ha = a.haste > 0 ? 1 : 0; o.wg = r1(a.wiggle); o.cr = a.inp.cr ? 1 : 0; o.tr = a.tries; o.hd = a.held ? 1 : 0;
-          o.it = a.item ? a.item.k : ''; o.ic = a.item ? r1(Math.max(0, a.item.ch) / ITEMS[a.item.k].ch) : 0; o.fo = a.flOn ? 1 : 0; o.fa = r1(a.flAim || 0); o.en = a.endur > 0 ? 1 : 0; o.cs = a.canStrike ? 1 : 0; o.cp = r1(a.camp);
+          o.it = a.item ? a.item.k : ''; o.ic = a.item ? r1(Math.max(0, a.item.ch) / ITEMS[a.item.k].ch) : 0; o.fo = a.flOn ? 1 : 0; o.fa = r1(a.flAim || 0); o.en = a.endur > 0 ? 1 : 0; o.cs = a.canStrike ? 1 : 0; o.cp = r1(a.camp); o.rv = a.reveal > 0 ? 1 : 0;
         } else { o.ca = a.carry; o.vl = a.veil; o.cd = r1(Math.max(0, a.cd)); o.bl = r1(Math.max(0, a.blind)); o.be = r1(Math.min(1, a.blindExp / C.FL_EXPOSE)); }
         return o;
       }),
@@ -1032,6 +1043,7 @@ function killThink(game, a, dt) {
     const ang = Math.abs(angDiff(Math.atan2(s.y - a.y, s.x - a.x), a.dir));
     let vis = (d < C.K_NEAR || (d < D.vis && ang < C.KCONE + 0.15)) && G.los(m, a.x, a.y, s.x, s.y);
     if (!vis && s.act && s.act.type === 'repair' && d < 9) vis = true;            // generators are loud
+    if (!vis && s.reveal > 0 && d < 30) vis = true;                                          // failed skill check gives them away
     if (!vis && s.st === 'free' && s.hp === 1 && d < 7 && D.track) vis = true;    // grunts of pain
     if (s.inp.cr && d > 7 && vis && !s.act) vis = d < D.vis * 0.6;
     if (vis) {

@@ -349,6 +349,7 @@ function handleEvent(e, now) {
     case 'gen': break;
     case 'power': S.powerT = now; break;
     case 'item': if (e.to === S.me) { feed(e.s); S.itemFx = now; } break;
+    case 'reveal': if (e.id === S.me) feed('You missed the skill check. The killer can see where you are!'); break;
     case 'fc': S.flashes.push({ x: e.x, y: e.y, t: now + 800 }); break;
     case 'over': S.over = true; S.result = e.result; setTimeout(() => showEnd(), 2200); break;
   }
@@ -859,6 +860,7 @@ function draw(now, dt) {
     if (snap.pw && now - S.powerT < 12000) map.gates.forEach(g => auraPx(g.sw.x + 0.35, g.sw.y + 0.35, '#ffd25a', now));
   } else {
     if (A[0].ca >= 0) map.hooks.forEach(h => auraPx(h.x, h.y - 1, '#ff5a5a', now));
+    for (const a of A) if (a.id && a.rv && a.st === 'free') { const p = interpActor(a.id); auraPx(p.x, p.y, '#ffd65a', now); auraPx(p.x, p.y - 0.5, '#ff9a3a', now); }
     if (snap.pw) map.gates.forEach(g => auraPx(g.sw.x + 0.35, g.sw.y + 0.35, '#ffd25a', now));
   }
   // generator progress for survivors close by
@@ -1127,7 +1129,7 @@ function drawSkill(now) {
   }
   if (S.scFx && now - S.scFx.t < 900) {
     const r = S.scFx.r; ctx.globalAlpha = 1 - (now - S.scFx.t) / 900;
-    txt(r === 2 ? 'GREAT' : r === 1 ? 'GOOD' : 'MISSED', cx, cy - R - 22, 20, r === 2 ? '#fff6b0' : r === 1 ? '#ddd' : '#ff5a5a', 'center', 800); ctx.globalAlpha = 1;
+    txt(r === 2 ? 'GREAT' : r === 1 ? 'GOOD' : 'MISSED — YOU ARE REVEALED', cx, cy - R - 22, 20, r === 2 ? '#fff6b0' : r === 1 ? '#ddd' : '#ff5a5a', 'center', 800); ctx.globalAlpha = 1;
   }
 }
 

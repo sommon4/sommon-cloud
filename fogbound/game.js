@@ -19,7 +19,7 @@ const C = G.C = {
   // items and survivor help
   CHEST_T: 3, KIT_CH: 24, KIT_SELF: 12, FL_CH: 10, FL_RANGE: 7.5, FL_CONE: 0.32, FL_EXPOSE: 0.9, BLIND_T: 3, BLIND_IMMUNE: 12,
   TB_CH: 30, TB_SAB_T: 3, SAB_T: 45, FC_FUSE: 0.8, FC_R: 6, ENDUR_T: 12, STRIKE_T: 40, STRIKE_STUN: 4,
-  CAMP_R: 12, CAMP_T: 20,
+  CAMP_R: 12, CAMP_T: 20, REVEAL_T: 4, LOCKOUT_T: 3,
   // action timings (s)
   V_WIN_FAST: 0.5, V_WIN_SLOW: 1.5, V_PAL_FAST: 1.1, V_PAL_SLOW: 2.0, V_KILLER: 1.7,
   BREAK_T: 2.6, KICK_T: 1.8, PICK_T: 1.8, HOOK_T: 1.2, DROP_T: 0.6, UNHOOK_T: 1.0,
