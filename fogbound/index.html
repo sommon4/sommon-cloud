@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOGBOUND — 4 vs 1 survival horror</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2307080c%22/%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%228%22 ry=%2210%22 fill=%22%23e4ddcf%22/%3E%3Cellipse cx=%2213%22 cy=%2214%22 rx=%222%22 ry=%221.4%22 fill=%22%23a3141c%22/%3E%3Cellipse cx=%2219%22 cy=%2214%22 rx=%222%22 ry=%221.4%22 fill=%22%23a3141c%22/%3E%3C/svg%3E">
+<meta name="description" content="A 2D asymmetric survival horror game in the browser. Four survivors repair generators and escape. One killer hunts them. Play online with friends or against bots.">
+<style>
+:root{--bg:#07080c;--panel:rgba(14,16,24,.92);--line:#2a2e3b;--text:#e8e4da;--dim:#9a96a0;--red:#d33b3b;--gold:#e7c36a;--teal:#6cc4a1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;image-rendering:pixelated}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:radial-gradient(ellipse at 50% 30%,rgba(40,10,14,.25),rgba(3,4,8,.72) 75%)}
+.hidden{display:none!important}
+.card{background:var(--panel);border:2px solid #3a3f52;border-radius:6px;box-shadow:0 0 0 2px #0b0c10,0 30px 80px rgba(0,0,0,.6)!important;padding:28px 30px;width:min(560px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+h1.logo{font-family:'Courier New',ui-monospace,monospace;font-size:56px;letter-spacing:.22em;margin:0 0 4px;font-weight:900;text-align:center;color:#efe7d6;text-shadow:3px 3px 0 #3a0a10,6px 6px 0 #000,0 0 28px rgba(211,59,59,.4)}
+h1.logo span{color:var(--red)}
+.tag{text-align:center;color:var(--dim);margin:0 0 22px;font-size:14px;letter-spacing:.08em}
+label{display:block;font-size:12px;color:var(--dim);margin:12px 0 6px;letter-spacing:.06em;text-transform:uppercase}
+input,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0c0e15;color:var(--text);font-size:15px;outline:none}
+input:focus,select:focus{border-color:#556}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+button{cursor:pointer;border:1px solid var(--line);background:#1a1d28;color:var(--text);padding:12px 14px;border-radius:10px;font-size:15px;font-weight:600;transition:.15s}
+button:hover{background:#252a39;border-color:#3d4356}
+button.primary{background:linear-gradient(#b8302f,#8d1f22);border-color:#c84545}
+button.primary:hover{background:linear-gradient(#cc3a38,#9c2426)}
+button.ghost{background:transparent}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btns .wide{grid-column:1/-1}
+.sep{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12px;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.1em}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.small{font-size:12px;color:var(--dim);line-height:1.5}
+.link{color:var(--gold);cursor:pointer;text-decoration:underline}
+.slots{display:grid;gap:8px;margin:14px 0}
+.slot{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#0f121a;cursor:pointer}
+.slot:hover{border-color:#4a5066}
+.slot .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.slot .role{width:94px;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.slot .who{flex:1;font-weight:600}
+.slot .who.bot{color:var(--dim);font-weight:400;font-style:italic}
+.slot.me{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.code{font-size:30px;font-weight:800;letter-spacing:.3em;text-align:center;color:var(--gold);margin:4px 0}
+.share{display:flex;gap:8px}
+.share input{font-size:13px}
+.share button{flex:none;width:auto}
+#help .card{width:min(780px,96vw);max-height:90vh;overflow:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cols h3{margin:6px 0 8px;font-size:15px;color:var(--gold)}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid #444a5c;border-bottom-width:2px;border-radius:5px;background:#151822;font:12px ui-monospace,monospace;text-align:center;color:#ddd}
+ul.k{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9}
+ul.r{padding-left:18px;margin:0;font-size:13px;line-height:1.6;color:#cfcac0}
+#end table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+#end td,#end th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+#end th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.res-escaped{color:var(--teal);font-weight:700}
+.res-dead{color:var(--red);font-weight:700}
+.bigres{text-align:center;font-size:30px;font-weight:800;letter-spacing:.12em;margin:4px 0 0}
+#pause{z-index:12}
+#status{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:9px;font-size:13px}
+.err{color:#ff8a8a;font-size:13px;margin-top:10px;min-height:1em}
+@media (max-width:640px){h1.logo{font-size:38px}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="menu" class="screen">
+  <div class="card">
+    <h1 class="logo">FOG<span>BOUND</span></h1>
+    <p class="tag">4 SURVIVORS · 1 KILLER · ONE NIGHT</p>
+    <div class="row">
+      <div><label for="name">Your name</label><input id="name" maxlength="16" placeholder="Survivor"></div>
+      <div><label for="diff">Bot skill</label><select id="diff"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></div>
+    </div>
+    <div class="sep">Play now against bots</div>
+    <div class="btns">
+      <button class="primary" id="soloS">Play as Survivor</button>
+      <button class="primary" id="soloK">Play as Killer</button>
+    </div>
+    <div class="sep">Play online with friends</div>
+    <div class="btns">
+      <button id="create" class="wide">Create a room and get a link</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="joincode" maxlength="5" placeholder="Room code" style="text-transform:uppercase">
+      <button id="join" style="flex:0 0 120px">Join</button>
+    </div>
+    <div class="err" id="menuErr"></div>
+    <p class="small" style="margin-top:14px">Empty seats are filled by bots. <span class="link" id="openHelp">How to play</span> · <label style="display:inline;text-transform:none;letter-spacing:0;margin:0"><input type="checkbox" id="autorun" style="width:auto;vertical-align:middle" checked> Run by default (hold Shift to walk)</label></p>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <div class="card">
+    <h1 class="logo" style="font-size:34px">FOG<span>BOUND</span></h1>
+    <p class="tag" style="margin-bottom:10px">ROOM CODE</p>
+    <div class="code" id="lcode">----</div>
+    <div class="share"><input id="llink" readonly><button id="copy">Copy link</button></div>
+    <p class="small" style="margin:8px 0 0">Send the link to your friends. Click a seat to take it. Bots play the empty seats.</p>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <div><label for="ldiff">Bot skill</label><select id="ldiff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></div>
+    </div>
+    <div class="btns">
+      <button class="ghost" id="leave">Leave</button>
+      <button class="primary" id="start">Start match</button>
+    </div>
+    <div class="err" id="lobbyErr"></div>
+  </div>
+</div>
+
+<div id="help" class="screen hidden">
+  <div class="card">
+    <h2 style="margin:0 0 6px">How to play</h2>
+    <p class="small" style="margin-top:0">One killer hunts four survivors in the dark. The survivors repair 5 generators to power the exit gates, open a gate, and escape. The killer hits survivors, carries them to hooks, and sacrifices them.</p>
+    <div class="cols">
+      <div>
+        <h3>Survivor</h3>
+        <ul class="k">
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> walk / run · <kbd>C</kbd> crouch</li>
+          <li><kbd>E</kbd> or hold mouse: repair, heal, rescue, open gate</li>
+          <li><kbd>Space</kbd> vault, drop pallet, skill check</li>
+          <li><kbd>Q</kbd> dash (short sprint, 40 s cooldown)</li>
+          <li><kbd>A</kbd>/<kbd>D</kbd> fast, one after the other: wiggle free when carried</li>
+          <li><kbd>Space</kbd> on the hook: try to escape (4% chance, stage 1 only)</li>
+        </ul>
+        <ul class="r" style="margin-top:8px">
+          <li>The heartbeat gets faster when the killer is near.</li>
+          <li>Skill check: press <kbd>Space</kbd> when the needle is in the zone. A miss makes a noise and loses progress.</li>
+          <li>Running leaves scratch marks that the killer can see.</li>
+          <li>Each hook is a stage. The third hook kills. Teammates can rescue you.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Killer</h3>
+        <ul class="k">
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse to aim</li>
+          <li>Left mouse: lunge attack</li>
+          <li><kbd>Space</kbd> or <kbd>E</kbd>: pick up, hook, break pallet, vault, kick generator</li>
+          <li>Right mouse: Veil. You go invisible, fast and silent. You cannot attack. Right mouse or left mouse again to drop the Veil.</li>
+        </ul>
+        <ul class="r" style="margin-top:8px">
+          <li>You see far, but only in front of you.</li>
+          <li>Yellow rings show loud noises: failed skill checks, fast vaults, dropped pallets.</li>
+          <li>A dropped pallet that hits you stuns you.</li>
+          <li>When one survivor is left, a hatch opens. Close it to start the end game.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="btns"><button class="primary wide" id="closeHelp">Got it</button></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card" style="width:min(380px,94vw)">
+    <h2 style="margin:0 0 14px;text-align:center">Paused</h2>
+    <p class="small" style="text-align:center;margin-top:0" id="pauseNote">The match keeps running.</p>
+    <div class="btns">
+      <button id="resume" class="wide primary">Resume</button>
+      <button id="pHelp">Controls</button>
+      <button id="mute">Sound: on</button>
+      <button id="quit" class="wide">Leave match</button>
+    </div>
+  </div>
+</div>
+
+<div id="end" class="screen hidden">
+  <div class="card" style="width:min(620px,96vw)">
+    <div class="bigres" id="endTitle">MATCH OVER</div>
+    <p class="tag" id="endSub" style="margin:6px 0 0"></p>
+    <table><thead><tr><th>Player</th><th>Result</th><th>Gens</th><th>Heals</th><th>Rescues</th></tr></thead><tbody id="endRows"></tbody></table>
+    <p class="small" id="endKiller"></p>
+    <div class="btns"><button id="endMenu">Main menu</button><button class="primary" id="endAgain">Play again</button></div>
+  </div>
+</div>
+
+<div id="status" class="hidden"></div>
+
+<script src="game.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

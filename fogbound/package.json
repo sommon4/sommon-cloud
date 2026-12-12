@@ -1,0 +1,9 @@
+{
+  "name": "fogbound",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FOGBOUND - 2D 4v1 asymmetric survival horror for the browser",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "8.18.3" }
+}
