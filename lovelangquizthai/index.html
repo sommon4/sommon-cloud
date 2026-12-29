@@ -60,13 +60,13 @@ fieldset input:checked+span{background:var(--cream);color:var(--near)}fieldset i
   <div id="sheet" class="dark">
   <form class="panel" id="intro">
     <h1><span data-h="0">ภาษารักของคุณ</span> <span data-h="1">บานเป็นดอกอะไร</span></h1>
-    <p data-t="lead">ตอบ 20 ข้อ แล้วดูดอกไม้ค่อย ๆ บานจากคำตอบของคุณ จบแล้วได้ภาพไว้แชร์ 2 ใบ</p>
+    <p id="lead">ตอบ 20 ข้อ แล้วดูดอกไม้ค่อย ๆ บานจากคำตอบของคุณ จบแล้วได้ภาพไว้แชร์ 2 ใบ</p>
     <label for="name"><span data-t="name">ชื่อที่อยากให้ขึ้นบนภาพ</span>
       <input id="name" maxlength="18" autocomplete="off" placeholder="ชื่อเล่นของคุณ"></label>
     <fieldset><legend data-t="set">เลือกชุดคำถาม</legend><div class="pair">
       <label for="sF"><input type="radio" name="sex" id="sF" value="F" required><span data-t="F">ผู้หญิง</span></label>
       <label for="sM"><input type="radio" name="sex" id="sM" value="M"><span data-t="M">ผู้ชาย</span></label></div></fieldset>
-    <div class="row"><button class="go" data-t="go">เริ่มปลูกดอกไม้</button><button type="button" id="what" data-t="what">ภาษารักคืออะไร</button></div>
+    <div class="row"><button class="go" data-t="go">เริ่มปลูกดอกไม้</button><button type="button" id="last" hidden></button><button type="button" id="have" data-t="ent" hidden></button><button type="button" id="what" data-t="what">ภาษารักคืออะไร</button></div>
     <p class="small" data-t="priv">เราไม่เก็บชื่อและคำตอบของคุณ</p>
   </form>
   <div class="panel" id="quiz" hidden>
@@ -88,18 +88,18 @@ fieldset input:checked+span{background:var(--cream);color:var(--near)}fieldset i
 .five article{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:center;padding:18px max(20px,4vw)}
 .five canvas{width:100%;aspect-ratio:1/1}
 .two{display:grid;gap:32px;padding-block:clamp(40px,7vw,80px)}.two div{display:grid;gap:10px;align-content:start;justify-items:start}
-@media(min-width:860px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}.five article{grid-template-columns:1fr;align-content:start;padding:28px 20px 44px}.two{grid-template-columns:1fr 1fr;gap:56px}}
+@media(min-width:860px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}.five article{grid-template-columns:1fr;align-content:start;padding:28px 20px 44px}.two{grid-template-columns:repeat(3,1fr);gap:48px}}
 </style>
 <section id="about">
   <div class="wrap talk"><h2 data-t="what" id="abh" tabindex="-1">ภาษารักคืออะไร</h2><p data-t="ab1"></p><p data-t="ab2"></p></div>
   <div class="five" id="five"></div>
-  <div class="wrap two"><div><h2 data-t="why"></h2><p data-t="whyp"></p><button type="button" class="go" id="up" data-t="up"></button></div>
+  <div class="wrap two"><div><h2 data-t="pair"></h2><p data-t="pd"></p></div><div><h2 data-t="why"></h2><p data-t="whyp"></p><button type="button" class="go" id="up" data-t="up"></button></div>
   <div><h2 data-t="res"></h2><p data-t="resp"></p><p><a href="https://doi.org/10.1177/09637214231217663" data-t="src"></a></p></div></div>
 </section>
 
 <style>
 #head{padding-block:66px 20px;display:grid;gap:12px}#head p{max-width:60ch}
-.cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:max(20px,calc((100vw - 1000px)/2));padding-bottom:6px}
+.cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:max(20px,4vw,calc((100vw - 1120px)/2 + 4vw));padding-bottom:6px}
 .cards figure{margin:0;flex:0 0 min(84vw,480px);scroll-snap-align:center;display:grid;gap:10px;align-content:start;justify-items:start}
 .cards figcaption{font-weight:600}
 .shot{position:relative;width:100%;aspect-ratio:4/5;border-radius:10px;overflow:hidden}.shot.story{aspect-ratio:9/16}
@@ -117,7 +117,7 @@ footer{font-size:14.5px;border-top:2px solid var(--ink);padding-top:18px;max-wid
 @media(min-width:860px){.three{grid-template-columns:repeat(3,1fr)}.cards figure{flex-basis:min(46vw,480px)}}
 </style>
 <section id="result" hidden>
-  <div class="wrap" id="head"><h1 id="rname" tabindex="-1"></h1><p id="rmain"></p></div>
+  <div class="wrap" id="head"><h1 id="rname" tabindex="-1"></h1><p id="rmain"></p><div class="row"><button type="button" class="go" id="see" hidden></button></div></div>
   <div class="cards" id="cards" tabindex="0">
     <figure><figcaption data-t="c1"></figcaption><div class="shot"><img id="card" alt=""><canvas id="reveal" aria-hidden="true"></canvas></div><button type="button" class="sv" data-n="0" data-t="save" hidden></button></figure>
     <figure><figcaption data-t="c2"></figcaption><div class="shot"><img id="card2" alt=""></div><button type="button" class="sv" data-n="1" data-t="save" hidden></button></figure>
@@ -128,6 +128,33 @@ footer{font-size:14.5px;border-top:2px solid var(--ink);padding-top:18px;max-wid
     <p class="small" id="hint" aria-live="polite"></p>
   </div>
   <div class="dark"><div class="wrap three" id="three"></div></div>
+<style>
+#pair{padding-block:clamp(40px,6vw,72px)}
+.duo{display:grid;gap:24px;align-items:center}.duo>div{display:grid;gap:14px;justify-items:start}#duoart{width:100%;max-width:360px;aspect-ratio:1/1;margin:auto}
+#pyes{display:grid;gap:26px}#pyes .duo{align-items:start}#ptext{display:grid;gap:18px}#ptext p{margin-top:4px}
+.pic{width:100%;max-width:480px}.pic .shot{width:100%}
+#wings{display:grid;gap:28px}.wing{display:grid;gap:8px}.wh{display:grid;grid-template-columns:1fr 1fr;gap:88px}.wh b:first-child{text-align:end}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:8px;align-items:center}.wr em{font-style:normal;text-align:center;font-size:15px}
+.wr span{display:flex;gap:8px;align-items:center}.wr span:first-child{justify-content:flex-end}.wr i{height:14px;border-radius:7px;min-width:3px;border:1.5px solid var(--ink);flex:0 1 auto}.wr small{font-size:14px;flex:none}
+dialog{border:0;border-radius:24px;padding:22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--cream);background:var(--near)}dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}#ename{min-height:48px;border:0;border-radius:12px;background:var(--cream);color:#2b0a16;padding:8px 14px;width:100%}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;margin-bottom:6px}.er select{font:inherit;min-height:44px;width:100%;border:0;border-radius:10px;background:var(--cream);color:#2b0a16;padding:4px 8px}
+@media(min-width:860px){.duo{grid-template-columns:1fr 1fr;gap:56px}#wings{grid-template-columns:1fr 1fr;gap:56px}}
+</style>
+  <div class="wrap" id="pair">
+    <div id="pno" class="duo"><canvas id="duoart" data-k="D" aria-hidden="true"></canvas><div><h2 id="ph" tabindex="-1" data-t="pair"></h2><p data-t="pd"></p>
+      <div class="row"><button type="button" class="go" id="inv" data-t="inv"></button><button type="button" id="ent" data-t="ent"></button></div><p class="small" data-t="pp"></p></div></div>
+    <div id="pyes" hidden><h2 id="ptitle"></h2>
+      <div class="duo"><div class="pic"><div class="shot"><img id="card3" alt=""><canvas id="reveal3" aria-hidden="true" hidden></canvas></div>
+        <div class="row"><button type="button" class="go sv" data-n="3" data-t="ps" hidden></button><button type="button" id="prep" data-t="pr"></button></div></div>
+        <div><div id="ptext"></div><div class="row"><button type="button" id="pback"></button><button type="button" id="px" data-t="px"></button></div><p class="small" data-t="pp"></p></div></div>
+      <div id="wings"></div></div>
+    <p class="small" id="hint2" aria-live="polite" style="overflow-wrap:anywhere;margin-top:12px;font-weight:600"></p>
+  </div>
+  <dialog id="enter" class="dark" aria-labelledby="eh"><form id="eform"><h2 id="eh" style="font-size:24px"></h2><p class="small" data-t="ep"></p>
+    <label for="ename"><span data-t="en"></span><input id="ename" maxlength="18" autocomplete="off"></label>
+    <div><div class="er small"><span></span><b data-t="ew"></b><b data-t="eg"></b></div><div id="erows"></div></div>
+    <p class="small" id="eerr" role="alert"></p><div class="row"><button class="go" data-t="eo"></button><button type="button" id="ecancel" data-t="ec"></button></div></form></dialog>
   <div class="wrap" id="score"><div><h2 data-t="bh"></h2><p data-t="bp"></p></div>
     <div class="bars" id="bars"></div><p class="small" id="tie"></p>
     <div class="row"><button type="button" id="again" data-t="again"></button></div>
@@ -333,14 +360,32 @@ en:{
  bh:'Scores for both flowers',bp:'The thick bar and large number show the love you want. The thin bar and small number show the love you give.',t1:'Your top language was a tie, so the tie-breaker decided it. ',t2:'Your second language was a tie, so we used the one you chose last. ',
  again:'Play again',foot:'This quiz is for fun and conversation. It is not a psychological test. All questions are original. The women’s and men’s sets use different situations but the same scoring. A score of 0% does not mean that you don’t want that kind of love.',
  r2:'The love I want',g2:'The love I give',tip:'To make me feel loved, try this',cap:(w,f,a,b)=>`${w}: ${f}\nLove me with ${a}. I show love with ${b}.\nWhich flower are you?`,tag:'#LoveLanguageFlower'}};
+const PU={th:{pair:'คู่ดอกไม้',pd:'ชวนอีกคนมาตอบคำถามชุดเดียวกัน แล้วดูว่ารักที่คุณให้ ตรงกับรักที่เขาอยากได้ไหม ใช้ได้ทั้งแฟน เพื่อน และคนในครอบครัว',inv:'ส่งลิงก์ชวน',ent:'ใส่คะแนนจากการ์ด',pp:'ลิงก์มีชื่อและคะแนนรวมของคุณ แต่ไม่มีคำตอบรายข้อ ใครมีลิงก์ก็ดูคะแนนรวมได้',
+ invt:n=>`${n||'เรา'}ชวนมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วดูว่ารักที่เราให้ตรงกับที่อีกคนอยากได้ไหม`,sent:'คัดลอกลิงก์แล้ว วางในแชตได้เลย',
+ invited:n=>`${n||'มีคน'}ชวนคุณมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วจะได้ภาพดอกไม้ของคุณและภาพคู่`,last:n=>n?`ใช้ผลล่าสุดของ${n}`:'ใช้ผลล่าสุด',self:'นี่คือลิงก์ของคุณเอง ส่งให้อีกคนได้เลย',bad:'ลิงก์นี้ไม่ครบ ลองขอให้อีกคนส่งใหม่ หรือเล่นคนเดียวก่อนก็ได้',
+ see:n=>`ดูคู่ดอกไม้กับ${n}`,ph2:(a,b)=>`คู่ดอกไม้ของ${a}และ${b}`,pm:'จุดที่ตรงกันพอดี',pg:'จุดที่อาจพลาดกัน',pt:'อาทิตย์นี้ลองทำดู',ps:'บันทึกภาพคู่',pb:n=>`ส่งผลของฉันให้${n}`,px:'เปลี่ยนอีกคน',pr:'ดูดอกไม้คู่บานอีกครั้ง',L:'ดอกซ้าย',R:'ดอกขวา',
+ gives:n=>`${n}ให้`,wants:n=>`${n}อยากได้`,wn:k=>`อยากได้${SH[k]}`,
+ v:{W:'บอกความรู้สึก',T:'ให้เวลา',G:'ให้ของขวัญ',A:'ช่วยดูแล',P:'กอดและอยู่ใกล้ ๆ'},
+ meet:(x,y,k,top)=>`${x}ชอบ${PU.th.v[k]} ตรงกับที่${y}อยากได้${top?'ที่สุด':''}`,none:(x,y)=>`สิ่งที่${x}ให้ ยังไม่ใช่สิ่งที่${y}เลือก ลองถามกันดู`,miss:(x,y,k)=>`เวลา${x}${PU.th.v[k]} นั่นคือการบอกรัก ${y}อาจไม่ทันสังเกต`,ok:(x,y)=>`${y}น่าจะรู้สึกได้ไม่ยากว่า${x}รัก`,
+ t:{W:n=>`บอก${n}หนึ่งอย่างที่ชอบในตัวเขา`,T:n=>`ชวน${n}คุยกันครึ่งชั่วโมง ไม่เล่นมือถือ`,G:n=>`หาของเล็ก ๆ ที่${n}เคยพูดถึงมาฝาก`,A:n=>`ช่วย${n}ทำเรื่องที่ค้างอยู่หนึ่งเรื่อง`,P:n=>`ถาม${n}ว่าอยากได้กอดไหม แล้วกอดนาน ๆ`},
+ eh:{me:'ใส่คะแนนของคุณ',peer:'ใส่คะแนนของอีกคน'},ep:'ดูตัวเลขจากการ์ดใบที่ 2 แต่ละช่องต้องรวมได้ 100%',en:'ชื่อ',ew:'อยากได้รับ',eg:'มอบให้',eo:'ดูผล',ec:'ยกเลิก',ee:'แต่ละช่องต้องรวมได้ 100%',sum:'รวม'},
+en:{pair:'Couple mode',pd:'Invite someone to answer the same quiz. Then see if the love you give is the love they want. It works for partners, friends and family.',inv:'Send an invite link',ent:'Enter scores from a card',pp:'The link holds your name and total scores, but not your single answers. Anyone with the link can see the totals.',
+ invt:n=>`${n||'I'} invited you to grow a flower together. Answer 20 questions and see if the love we give is the love we each want.`,sent:'Link copied. Paste it into your chat.',
+ invited:n=>`${n||'Someone'} invited you to grow a flower together. Answer 20 questions to get your own cards and one shared card.`,last:n=>n?`Use ${n}’s last result`:'Use my last result',self:'This is your own link. Send it to the other person.',bad:'This link is not complete. Ask for a new one, or play on your own first.',
+ see:n=>`See your flowers with ${n}`,ph2:(a,b)=>`${a} and ${b}, in one garden`,pm:'Where you meet',pg:'Easy to miss',pt:'Try this week',ps:'Save the shared card',pb:n=>`Send my result to ${n}`,px:'Change the other person',pr:'Watch them bloom again',L:'Left flower',R:'Right flower',
+ gives:n=>`${n} gives`,wants:n=>`${n} wants`,wn:k=>`wants ${SHE[k]}`,
+ meet:(x,y,k,top)=>`${x} shows love with ${SHE[k]}. ${y} wants ${k==='G'||k==='W'?'them':'it'}${top?' most':' too'}.`,none:(x,y)=>`What ${x} gives is not yet what ${y} chose. Ask each other about it.`,miss:(x,y,k)=>`${x} says “I love you” with ${SHE[k]}. ${y} may not notice.`,ok:(x,y)=>`${y} can easily feel the love that ${x} gives.`,
+ t:{W:n=>`tell ${n} one thing you like about them`,T:n=>`give ${n} half an hour with no phones`,G:n=>`bring ${n} a small thing they once mentioned`,A:n=>`help ${n} finish one waiting task`,P:n=>`ask if ${n} wants a hug, then make it long`},
+ eh:{me:'Enter your scores',peer:'Enter the other person’s scores'},ep:'Copy the numbers from card 2. Each column must add up to 100%.',en:'Name',ew:'Wants',eg:'Gives',eo:'Show result',ec:'Cancel',ee:'Each column must add up to 100%.',sum:'Total'}};
+for(const l in PU)Object.assign(U[l],PU[l]);
+U.th.priv='ชื่อและคำตอบอยู่ในเครื่องของคุณ ไม่ส่งมาที่เรา';U.en.priv='Your name and answers stay on your device.';
 
-let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post'}, dl=null, blobs=[];
+let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post',peer:null,me:null}, dl=null, blobs=[];
 const en=()=>S.lang==='en', u=()=>U[S.lang], tx=(k,f)=>(en()?E:L)[k][f], sh=k=>(en()?SHE:SH)[k];
 
 const got=()=>S.ans.slice(0,10),gave=()=>S.ans.slice(10,20);
 const tally=a=>{const s={W:0,T:0,G:0,A:0,P:0};a.forEach(k=>s[k]++);return s};
 const rank=(s,tb,a)=>Object.keys(s).sort((x,y)=>s[y]-s[x]||(y===tb)-(x===tb)||a.lastIndexOf(y)-a.lastIndexOf(x));
-const topList=a=>{const s=tally(a),o=rank(s,null,a);return o.filter(k=>s[k]===s[o[0]])};
 const join=a=>en()&&a.length>2?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.length>2?a.slice(0,-1).join(' ')+' '+u().and+a.at(-1):a.join(u().and);
 const rng=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.codePointAt(0),16777619);
   return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -413,16 +458,17 @@ function para(c,t,x,y,z,max,lh=1.5,rows=9){let lines;do{c.font=`500 ${z}px Anuph
   lines.forEach((l,i)=>c.fillText(l.trim(),x,y+i*z*lh));return y+(lines.length-1)*z*lh}
 const latin=()=>/[\x21-\x7e]$/.test(S.name), who=()=>S.name?u().of(en()?S.name:(/^[\x21-\x7e]/.test(S.name)?' ':'')+S.name):u().mine;
 const flower=o=>en()?`The ${E[o[1]].second} ${E[o[0]].first}`:'ดอก'+L[o[0]].first+L[o[1]].second;
-const facts=()=>{const a=got(),b=gave(),s=tally(a),v=tally(b),o=rank(s,S.tb,a),g=rank(v,null,b);
-  // the seed holds the totals only, and dots are mixed, so an image never shows single answers
-  const seed=S.name+KS.map(k=>s[k]+'.'+v[k]).join(),mix=(x,z)=>{const r=rng(seed+z);return x.slice().sort().map(k=>[r(),k]).sort((m,n)=>m[0]-n[0]).map(m=>m[1])};
-  return{s,v,o,g,gt:topList(b),seed,da:mix(a,'x'),db:mix(b,'y'),ra:radii(a,S.tb),rb:radii(b,null)}};
+const ring=(s,o)=>{const q={};let last=1.25;o.filter(k=>s[k]).forEach(k=>{last=q[k]=Math.min(last*.8,.3+.7*s[k]/s[o[0]])});return q};
+// the seed holds the totals only, and dots are mixed, so an image never shows single answers
+const make=(name,s,v,o,g,a,b)=>{const seed=name+KS.map(k=>s[k]+'.'+v[k]).join(),mix=(x,z)=>{const r=rng(seed+z);return x.slice().sort().map(k=>[r(),k]).sort((m,n)=>m[0]-n[0]).map(m=>m[1])};
+  return{s,v,o,g,gt:g.filter(k=>v[k]===v[g[0]]),seed,da:mix(a,'x'),db:mix(b,'y'),ra:ring(s,o),rb:ring(v,g)}};
+const facts=()=>{if(S.me)return open1(S.me);const a=got(),b=gave(),s=tally(a),v=tally(b);return make(S.name,s,v,rank(s,S.tb,a),rank(v,null,b),a,b)};
 function score(c,W,y,o,s,ink,q=1,z=1){c.textAlign='left';o.forEach((k,i)=>{const x=W/2+(i-2)*196;c.save();c.translate(x-60,y+26);leaf(c,k,(k==='P'?50:62)*z,3);c.restore();c.fillStyle=ink;c.font=F(38);c.fillText(Math.round(s[k]*10*q)+'%',x-22,y+4);c.font=F(23);const n=sh(k);c.fillText(en()?n[0].toUpperCase()+n.slice(1):n,x-22,y+36)})}
 function card1(c,story,p=99){const f=facts(),{o,s}=f,W=1080,H=story?1920:1350,X=W*.45,m=L[o[0]],r=rng(f.seed),t=story?230:0,hy=story?1310:930,cy=story?915:640,R=story?340:282,T=p<90?p:null;
   c.fillStyle=m.bg;c.fillRect(0,0,W,H);
   const sx=X+(r()-.5)*180,e=seg(p,0,1.1);c.fillStyle=m.sun;c.beginPath();c.arc(sx,lerp(hy+R*1.3,cy-20,e),R*1.12,0,TAU);c.fill();
   const b=o[1],q=clamp((p-1.7)/2),low=b==='A'||b==='P',p1=r()*TAU,p2=r()*TAU,rb=rng(f.seed+'s');
-  if(!low)backdrop(c,b,W,t+290,hy-30,m,rb,q);
+  if(!low)backdrop(c,b,W,t+(b==='W'?335:290),hy-30,m,rb,q);
   const up=(1-seg(p,0,.8))*260;ridge(c,W,H,hy+up,m.far,70,p1);ridge(c,W,H,hy+120+up*.6,m.near,46,p2);
   if(low)backdrop(c,b,W,t,hy,m,rb,q);
   const g=seg(p,.5,1.5),g2=seg(p,2,2.8),x2=X+(r()-.5)*120,s1=rng(f.seed+'1'),s2=rng(f.seed+'2'),yy=hy+190,h1=lerp(yy+60,cy,g),h2=lerp(yy+60,hy-25,g2);
@@ -448,6 +494,53 @@ function card2(c,story){const f=facts(),{o,g,s,v}=f,W=1080,H=story?1920:1350,A=L
   D[o[0]].t.forEach((t,i)=>{y+=story?96:74;c.save();c.translate(92,y+12);leaf(c,o[0],o[0]==='P'?42:50,3+i);c.restore();c.fillStyle=CREAM;c.font=`500 34px Anuphan,"Noto Sans Thai",sans-serif`;let z=34;while(c.measureText(t).width>870&&z>22)c.font=`500 ${--z}px Anuphan,"Noto Sans Thai",sans-serif`;c.fillText(t,140,y)});
   c.globalAlpha=.8;c.font='500 24px Anuphan,sans-serif';c.fillText('sommon.cloud/lovelangquizthai',64,h2+(story?480:372));c.globalAlpha=1}
 
+/* ---------- couple mode ---------- */
+// A person is packed as: name, totals wanted and given, and the order of languages. Never single answers.
+const pack=f=>({n:S.name,w:KS.map(k=>f.s[k]),g:KS.map(k=>f.v[k]),o:f.o.join(''),q:f.g.join('')});
+const good=p=>{try{const od=(o,t)=>[...o].sort().join('')==='AGPTW'&&[...o].every((k,i)=>!i||t[KS.indexOf(o[i-1])]>=t[KS.indexOf(k)]),ok=t=>t.length===5&&t.every(x=>Number.isInteger(x)&&x>=0&&x<=6)&&t.reduce((a,b)=>a+b)===10;return typeof p.n==='string'&&p.n.length<=18&&ok(p.w)&&ok(p.g)&&od(p.o,p.w)&&od(p.q,p.g)}catch{return false}};
+const PRE='https://sommon.cloud/lovelangquizthai/#pair-';
+const toLink=p=>PRE+(en()?'e':'t')+btoa(String.fromCharCode(...new TextEncoder().encode(p.w.join('')+p.g.join('')+p.o+p.q+p.n))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'z';
+function fromHash(h){const m=/^#pair-([et])([\w-]+)z$/.exec(h);if(!m)return null;try{const t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));const p={n:t.slice(20).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim(),w:[...t.slice(0,5)].map(Number),g:[...t.slice(5,10)].map(Number),o:t.slice(10,15),q:t.slice(15,20)};return good(p)?{p,l:m[1]==='e'?'en':'th'}:null}catch{return null}}
+const mine=()=>{try{const d=JSON.parse(localStorage.getItem('love-mine'));return good(d.p)?d:null}catch{return null}};
+const spread=t=>KS.flatMap((k,i)=>Array(t[i]).fill(k));
+function open1(p){const s={},v={};KS.forEach((k,i)=>{s[k]=p.w[i];v[k]=p.g[i]});return make(p.n,s,v,[...p.o],[...p.q],spread(p.w),spread(p.g))}
+const nt=(n,side)=>{n=n||u()[side];return!en()&&/^[\x21-\x7e]/.test(n)?` ${n} `:n}, tidy=t=>t.replace(/ {2,}/g,' ').trim();
+const top1=(f)=>KS.slice().sort((a,b)=>f(b)-f(a))[0];
+function duo(){const me=pack(facts()),[a,b]=[me,S.peer].sort((x,y)=>JSON.stringify([x.n,x.w,x.g])<JSON.stringify([y.n,y.w,y.g])?-1:1),A=open1(a),B=open1(b),x=u(),na=nt(a.n,'L'),nb=nt(b.n,'R');
+  const say=(X,Y,nx,ny)=>{const k=top1(k=>Math.min(X.v[k],Y.s[k])*10+Y.s[k]),m=top1(k=>X.v[k]-Y.s[k]),t=top1(k=>Y.s[k]*1.1-X.v[k]);
+    return{meet:tidy(Math.min(X.v[k],Y.s[k])>1?x.meet(nx,ny,k,Y.s[k]===Y.s[Y.o[0]]):x.none(nx,ny)),miss:tidy(X.v[m]-Y.s[m]>=2?x.miss(nx,ny,m):x.ok(nx,ny)),t:tidy(`${nx.trim()}: ${x.t[t](ny)}`),tk:t,mk:k}};
+  const p=say(A,B,na,nb),q=say(B,A,nb,na);return{A,B,a,b,na:na.trim(),nb:nb.trim(),title:tidy(x.ph2(na,nb)),rows:[[x.pm,[p.meet,q.meet]],[x.pg,[p.miss,q.miss]],[x.pt,[p.t,q.t]]]}}
+function card3(c,story,p=99){const d=duo(),{A,B}=d,W=1080,H=story?1920:1350,a=L[A.o[0]],b0=L[B.o[0]],same=a===b0,bb=same?a.far:b0.bg,bf=same?a.bg:b0.far,T=p<90?p:null,y0=story?330:128,y1=story?1010:650,gy=y1-64,R=story?205:166,fy=story?700:425,X1=262,X2=818;
+  c.fillStyle=a.bg;c.fillRect(0,0,W,H);
+  const half=()=>{c.beginPath();c.moveTo(W,y0);for(let y=y0;y<=y1;y+=8)c.lineTo(W/2+Math.sin((y-y0)/(y1-y0)*TAU)*26,y);c.lineTo(W,y1);c.closePath()};
+  c.save();half();c.fillStyle=bb;c.fill();c.restore();
+  const e=seg(p,0,.9);[[X1,a],[X2,b0]].forEach(([x,l])=>{c.fillStyle=l.sun;c.beginPath();c.arc(x,lerp(gy+R,fy,e),R*1.12,0,TAU);c.fill()});
+  ridge(c,W,y1,gy,a.far,34,.8);c.save();half();c.clip();ridge(c,W,y1,gy,bf,34,.8);c.restore();
+  const g=seg(p,.4,1.4),h=lerp(gy+60,fy,g);if(g>0){stem(c,X1+10,h,X1-34,y1+20,15,rng(A.seed+'1'),g);stem(c,X2-10,h,X2+34,y1+20,15,rng(B.seed+'1'),g)}
+  c.fillStyle=a.near;c.fillRect(0,y1,W,H);
+  // giving petals travel from one flower to the other
+  [[A,1,-R*.42],[B,-1,R*.5]].forEach(([P,s,dy],j)=>{for(let i=0;i<4;i++){const z=seg(p,2.2+i*.18+j*.3,3+i*.18+j*.3);if(z<=0)continue;const q=(i+.5)/4,x=lerp(s>0?X1:X2,s>0?X1+R*1.05+q*(X2-X1-2.1*R):X2-R*1.05-q*(X2-X1-2.1*R),z),y=fy+dy-Math.sin(q*Math.PI)*24*z;c.save();c.translate(x,y);c.rotate(s*Math.PI/2);c.translate(0,20);leaf(c,P.gt[i%P.gt.length],30+i*7,i+3);c.restore()}});
+  if(g>0)[[A,X1,.14],[B,X2,-.14]].forEach(([P,x,r])=>{c.save();c.translate(x,h);c.rotate(r*seg(p,1.6,2.6));bloom(c,0,0,R,P.ra,P.da,P.seed,clamp((p-1)/1.5),T);c.restore()});
+  c.fillStyle=CREAM;c.fillRect(0,0,W,y0);
+  c.textAlign='center';c.fillStyle='#4a0d22';fit(c,d.title,W/2,y0-46,62,980,1);
+  [[X1,d.na,A,a.ink],[X2,d.nb,B,same?a.ink:b0.ink]].forEach(([x,n,P,k])=>{c.fillStyle=k;fit(c,n,x,y0+48,36,440);fit(c,u().wn(P.o[0]),x,y0+84,26,440)});
+  c.globalAlpha=seg(p,2.6,3.6);c.textAlign='left';
+  // the text block takes the space it needs; it shrinks before it can overflow
+  const sc=(z,draw)=>{let y=y1+(story?84:62);for(const[hd,ls]of d.rows){c.fillStyle=a.sun;if(draw)fit(c,hd,64,y,z*1.2,950,1);y+=z*1.62;c.fillStyle=CREAM;for(const l of ls){c.font=`500 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;const ws=cut(l);let line='',out=[];for(const w of ws){if(line&&!/^[\sๆ”’,.!?:)]+$/.test(w)&&c.measureText(line+w).width>950){out.push(line);line=w.trimStart()}else line+=w}out.push(line);out.forEach((o,i)=>{if(draw)c.fillText(o.trim(),64,y+i*z*1.4)});y+=out.length*z*1.4+z*.22}y+=z*.95}return y};
+  let z=story?44:40;while(sc(z)>H-(story?230:46)&&z>22)z--;sc(z,1);
+  c.globalAlpha=1;c.textAlign='right';c.fillStyle=CREAM;c.font='500 22px Anuphan,sans-serif';c.fillText('sommon.cloud/lovelangquizthai',W-40,H-(story?200:22))}
+function pairView(play){const x=u(),has=!!S.peer;$('pno').hidden=has;$('pyes').hidden=!has;$('see').hidden=!has;if(!has)return;const d=duo(),pn=nt(S.peer.n,'R');
+  $('see').textContent=tidy(x.see(pn));$('ptitle').textContent=d.title;$('pback').textContent=tidy(x.pb(pn));
+  $('ptext').innerHTML=d.rows.map(()=>'<div><h3></h3><p></p><p></p></div>').join('');d.rows.forEach(([h,l],i)=>{const e=$('ptext').children[i].children;e[0].textContent=h;e[1].textContent=l[0];e[2].textContent=l[1]});
+  $('card3').alt=d.title+'. '+d.rows.map(([h,l])=>h+': '+l.join(' ')).join(' ');
+  $('wings').innerHTML=[0,1].map(()=>`<div class="wing"><div class="wh"><b></b><b></b></div>${KS.map(k=>`<div class="wr"><span><small></small><i style="background:${L[k].c}"></i></span><em></em><span><i style="background:${L[k].c}"></i><small></small></span></div>`).join('')}</div>`).join('');
+  [[d.A,d.B,nt(d.na),nt(d.nb)],[d.B,d.A,nt(d.nb),nt(d.na)]].forEach(([P,Q,m,n],i)=>{const w=$('wings').children[i],b=w.querySelectorAll('b');b[0].textContent=tidy(x.gives(m));b[1].textContent=tidy(x.wants(n));w.querySelectorAll('.wr').forEach((r,j)=>{const k=KS[j],t=r.querySelectorAll('i'),s=r.querySelectorAll('small');r.querySelector('em').textContent=sh(k)[0].toUpperCase()+sh(k).slice(1);[P.v[k],Q.s[k]].forEach((v,z)=>{t[z].style.width=v/6*100+'%';s[z].textContent=v*10+'%'})})})}
+let form='peer';
+function ask(who){form=who;const x=u();$('eh').textContent=x.eh[who];$('ename').value='';$('eerr').textContent='';
+  $('erows').innerHTML=KS.map(k=>`<div class="er"><span></span>${['w','g'].map(t=>`<select id="e${t}${k}">${[0,1,2,3,4,5,6].map(n=>`<option value="${n}">${n*10}%</option>`).join('')}</select>`).join('')}</div>`).join('')+'<div class="er"><b></b><b id="esw">0%</b><b id="esg">0%</b></div>';
+  [...$('erows').children].forEach((r,i)=>{if(i<5){r.children[0].textContent=tx(KS[i],'n');r.children[1].setAttribute('aria-label',x.ew+' '+sh(KS[i]));r.children[2].setAttribute('aria-label',x.eg+' '+sh(KS[i]))}else r.children[0].textContent=x.sum});$('enter').showModal()}
+const read=()=>['w','g'].map(t=>KS.map(k=>+$('e'+t+k).value)), sum=a=>a.reduce((x,y)=>x+y);
+
 /* ---------- living scene: each answer feeds the flower ---------- */
 const mk=()=>({r:{W:0,T:0,G:0,A:0,P:0},n:0}),live={a:mk(),b:mk(),col:null,motes:[],hold:0};let demoOn=true;
 const DEMO=[[...'PPPPTTWWGA'],[...'AAAATTWWGG']];
@@ -456,7 +549,7 @@ function paint(c){const e=document.documentElement.style;for(const k of['bg','in
 const pal=k=>Object.fromEntries(['bg','ink','near','far','sun'].map(f=>[f,hex(L[k][f])]));
 function spring(o,a,tb,dt,full){const t=radii(a,tb),m=calm?1:1-Math.exp(-dt*5);for(const k of KS)o.r[k]+=((t[k]||0)-o.r[k])*m;o.n+=(a.length-o.n)*(calm?1:1-Math.exp(-dt*4));if(Math.abs(a.length-o.n)<.02)o.n=a.length}
 let geo={};
-function scene(now,dt){const cv=$('scene'),d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+function scene(now,dt){const cv=$('scene'),d=Math.min(devicePixelRatio||1,DPR),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const sh=$('sheet'),wide=sh.offsetLeft>w*.3,aw=wide?sh.offsetLeft:w,gy=live.gy=lerp(live.gy??(wide?h*.8:sh.offsetTop-20),wide?h*.8:sh.offsetTop-20,calm?1:1-Math.exp(-dt*7)),t=now/1000,demo=S.step<0;
   if(now>live.hold){spring(live.a,demo?DEMO[0]:got(),demo?null:S.tb,dt);spring(live.b,demo?DEMO[1]:gave(),null,dt)}
   const to=pal(lead()),k=calm?1:1-Math.exp(-dt*4);if(!live.col)live.col=to;else for(const f in to)live.col[f]=live.col[f].map((x,i)=>Math.abs(x-to[f][i])<.6?to[f][i]:lerp(x,to[f][i],k));paint(live.col);
@@ -485,29 +578,35 @@ A(c,t){const p=t%4.5/4.5,k=seg(p,.12,.3)*(1-seg(p,.88,1));c.strokeStyle=L.T.c;c.
   c.save();c.translate(40,46);const g=.42+.1*k;leaf(c,'A',110*g);c.rotate(.7);leaf(c,'A',90*g);c.restore();
   c.strokeStyle=L.A.d;c.lineWidth=7;c.beginPath();c.moveTo(-44,48);c.quadraticCurveTo(-46,-10,lerp(-44,-22,k),lerp(-20,-48,k));c.stroke();c.save();c.translate(lerp(-44,-22,k),lerp(-20,-48,k));c.rotate(lerp(0,1.5,k));leaf(c,'A',104);c.restore()},
 P(c,t){const p=t%4/4,k=seg(p,.1,.45)*(1-seg(p,.82,1)),b=k>.95?Math.sin(t*5)*.02:0;c.save();two(c,'P',lerp(-.12,.2,k),lerp(.12,-.2,k),.98+b,.98+b,lerp(56,30,k));c.restore();const h=clamp((p-.45)/.35);if(h>0&&h<1){c.globalAlpha=Math.sin(h*Math.PI);[-18,8,26].forEach((x,i)=>{c.save();c.translate(x,-70-h*34-i*6);leaf(c,'P',16+i*3);c.restore()});c.globalAlpha=1}}};
+const DR=[radii(DEMO[0]),radii(DEMO[1])];
+STORY.D=(c,t)=>{const p=t%4/4;[[-64,.1],[64,-.1]].forEach(([x,r],i)=>{stem(c,x,-14,x*1.12,86,5,rng('p'+i));c.save();c.translate(x,-22);c.rotate(r+Math.sin(t*.8+i)*.03);bloom(c,0,0,44,DR[i],DEMO[i],'p'+i,1,t);c.restore()});for(let i=0;i<6;i++){const s=i%2?-1:1,q=(p+i/6)%1,x=lerp(-34,34,q)*s,y=(s>0?-52:16)-Math.sin(q*Math.PI)*16;c.globalAlpha=Math.sin(q*Math.PI);c.save();c.translate(x,y);c.rotate(s*Math.PI/2);leaf(c,s>0?'A':'P',19,3);c.restore()}c.globalAlpha=1};
 function two(c,k,a,b,s1=1,s2=1,gap=50){[[-gap,a,s1,2],[gap,b,s2,8]].forEach(([x,r,s,i])=>{c.save();c.translate(x,48);c.rotate(r);leaf(c,k,(k==='P'?88:104)*s,i);c.restore()})}
 function tale(cv,t){const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;if(cv.width!==Math.round(w*d))cv.width=cv.height=Math.round(w*d);const c=cv.getContext('2d'),z=cv.width/240;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(z,0,0,z,cv.width/2,cv.width*.62);fast=true;STORY[cv.dataset.k](c,t);fast=false}
 const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));
 
 /* ---------- one clock for all motion ---------- */
-let prev=0,rev=null,dirty=true;
+let prev=0,revs=[],dirty=true,slow=0,DPR=2;
 function tick(now){const dt=Math.min(.05,(now-prev)/1000||.016);
-  if(now-prev>=(calm?200:24)){prev=now;
+  if(now-prev>=(calm?200:24)){if(!calm&&prev&&DPR>1){slow=Math.max(0,slow+(now-prev>55&&now-prev<400?1:-1));if(slow>30)DPR=1}prev=now;
     if(seen.has($('scene'))&&!$('play').hidden&&(!calm||dirty)){scene(now,dt);dirty=false}
     for(const e of seen)if(e.dataset.k&&(!calm||!e.dataset.done)){tale(e,calm?1.9:now/1000);e.dataset.done=1}
-    if(rev!==null){const p=(now-rev)/1000,cv=$('reveal'),st=S.fmt==='story';cv.width=720;cv.height=st?1280:900;const c=cv.getContext('2d');c.scale(2/3,2/3);fast=true;card1(c,st,Math.min(p,4.2));fast=false;if(p>=4.2){rev=null;cv.hidden=true}}}
+    revs=revs.filter(v=>{const p=(now-v.t)/1000,cv=v.cv,st=S.fmt==='story';if(p<0)return 1;cv.width=720;cv.height=st?1280:900;const c=cv.getContext('2d');c.scale(2/3,2/3);fast=true;v.fn(c,st,Math.min(p,4.2));fast=false;if(p>=4.2)cv.hidden=true;return p<4.2})}
   requestAnimationFrame(tick)}
 
 /* ---------- page ---------- */
 function words(){const x=u();document.documentElement.lang=S.lang;document.title=x.title;$$('[data-t]').forEach(e=>{const k=x[e.dataset.t];if(typeof k==='string')e.textContent=k});$$('[data-h]').forEach(e=>e.textContent=x.h1[e.dataset.h]);
   $('lang').textContent=x.other;$('lang').lang=en()?'th':'en';$('name').placeholder=x.ph;$('hint').textContent=x.hint;
-  if(!$('five').children.length){$('five').innerHTML=KS.map(k=>`<article style="background:${L[k].bg};color:${L[k].ink}"><canvas data-k="${k}" aria-hidden="true"></canvas><div><h3></h3><p></p></div></article>`).join('');$$('#five canvas').forEach(e=>io.observe(e))}
+  if(!$('five').children.length){$('five').innerHTML=KS.map(k=>`<article style="background:${k==='P'?L.P.far:L[k].bg};color:${L[k].ink}"><canvas data-k="${k}" aria-hidden="true"></canvas><div><h3></h3><p></p></div></article>`).join('');$$('#five canvas').forEach(e=>io.observe(e))}
   $$('#five article').forEach((e,i)=>{e.querySelector('h3').textContent=tx(KS[i],'n');e.querySelector('p').textContent=x.d[KS[i]]})}
+// what the first screen offers after an invite, or when this device has a result
+let note='';
+function doors(){const x=u(),d=mine();$('last').hidden=!d;if(d)$('last').textContent=tidy(x.last(d.p.n&&!en()?nt(d.p.n):d.p.n));$('have').hidden=!S.peer;$('lead').textContent=note?x[note]:S.peer?tidy(x.invited(S.peer.n&&!en()?nt(S.peer.n):S.peer.n)):x.lead}
+function invite(h){const d=fromHash(h);note='';if(!d){if(h.startsWith('#pair-'))note='bad';return}const m=mine();if(m&&JSON.stringify(m.p)===JSON.stringify(d.p)){note='self';return}S.peer=d.p;return d.l}
 const tops=()=>{const s=tally(got()),m=Math.max(...Object.values(s));return Object.keys(s).filter(k=>s[k]===m)};
 const needTB=()=>!S.tb&&tops().length>1;
 const rise=e=>{if(!calm&&e.animate)[...e.children].forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*45,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
-function view(focus,stay){dirty=true;const res=S.step>20||(S.step===20&&!needTB()),mid=S.step===10&&!S.mid;$('play').hidden=res;$('about').hidden=S.step>=0;$('result').hidden=!res;$('intro').hidden=S.step>=0;$('mid').hidden=!mid;$('quiz').hidden=S.step<0||mid||res;
-  if(res)return result(focus,stay);
+function view(focus,stay){dirty=true;const res=!!S.me||S.step>20||(S.step===20&&!needTB()),mid=S.step===10&&!S.mid;$('play').hidden=res;$('about').hidden=S.step>=0;$('result').hidden=!res;$('intro').hidden=S.step>=0;$('mid').hidden=!mid;$('quiz').hidden=S.step<0||mid||res;
+  doors();if(res)return result(focus,stay);
   if(S.step>=0&&!mid){const x=u(),tb=S.step===20,q=tb?null:Q[S.sex][S.step],qe=tb?null:QE[S.sex][S.step],ks=tb?tops():Object.keys(q[1]),text=k=>tb?(en()?TBE:TB)[k]:(en()?qe:q)[1][k];
     $('q').textContent=tb?x.tbq:(en()?qe:q)[0];$('part').textContent=tb?x.ptb:S.step<10?x.p1:x.p2;$('count').textContent=tb?'':x.cnt(S.step+1);
     $('opts').innerHTML=ks.map(k=>`<button type="button" data-k="${k}"></button>`).join('');[...$('opts').children].forEach(b=>b.textContent=text(b.dataset.k));
@@ -518,14 +617,15 @@ let job=0;
 async function drawCards(play){const id=++job,story=S.fmt==='story';blobs=[];$$('.shot').forEach(e=>e.classList.toggle('story',story));
   const cover=$('reveal');cover.hidden=calm||!play;
   try{const tx='ภาษารัก0123456789%Aa'+S.name;await Promise.race([Promise.all(['98px Chonburi','600 40px Anuphan','500 34px Anuphan'].map(f=>document.fonts.load(f,tx))),new Promise(r=>setTimeout(r,4000))])}catch{}
-  if(id!==job)return;if(play&&!calm)rev=performance.now();
-  [[$('card'),card1],[$('card2'),card2]].forEach(([im,fn],i)=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=story?1920:1350;fn(cv.getContext('2d'),story);im.src=cv.toDataURL('image/png');cv.toBlob(b=>{if(id===job)blobs[i]=b},'image/png')})}
+  if(id!==job)return;if(play&&!calm)revs=[{t:performance.now(),cv:cover,fn:card1}];
+  [[$('card'),card1],[$('card2'),card2],...(S.peer?[[$('card3'),card3]]:[])].forEach(([im,fn],i)=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=story?1920:1350;fn(cv.getContext('2d'),story);im.src=cv.toDataURL('image/png');cv.toBlob(b=>{if(id===job)blobs[i]=b},'image/png')})}
 function result(focus,stay){const x=u(),f=facts(),{s,v,o,g}=f,m=o[0],n=g[0],y=S.sex;paint(pal(m));live.col=pal(m);
   $('rname').innerHTML=en()?'<span></span>':'<span></span><span></span>';const sp=$('rname').children;if(en())sp[0].textContent=flower(o);else{sp[0].textContent='ดอก'+L[m].first;sp[1].textContent=L[o[1]].second}
   const nm=S.name&&!en()?(latin()?S.name+' ':S.name):S.name;$('rmain').textContent=x.main(nm,tx(m,'n'),tx(o[1],'n'),join(f.gt.map(k=>x.q(tx(k,'n')))));
   $('card').alt=`${flower(o)}. `+o.map(k=>`${tx(k,'n')} ${s[k]*10}%`).join(', ');$('card2').alt=`${x.r2}: ${C2[S.lang][m].r} ${x.g2}: ${C2[S.lang][n].g} ${x.tip}: ${C2[S.lang][m].t.join(', ')}`;
   const same=f.gt.includes(m);
-  $('three').innerHTML=x.s.map(()=>'<div><h3></h3><p></p></div>').join('');[tx(m,'feel'),(en()?DEEPE:DEEP)[y][m],x.you((en()?GIVEE:GIVE)[n])+(same?x.same:x.diff(sh(m))),tx(m,'ask'),tx(m,'care'),same?x.qs:x.qd].forEach((t,i)=>{const d=$('three').children[i];d.children[0].textContent=x.s[i];d.children[1].textContent=t});
+  const tiles=[tx(m,'feel'),y?(en()?DEEPE:DEEP)[y][m]:'',x.you((en()?GIVEE:GIVE)[n])+(same?x.same:x.diff(sh(m))),tx(m,'ask'),tx(m,'care'),same?x.qs:x.qd].map((t,i)=>[x.s[i],t]).filter(t=>t[1]);$('three').innerHTML=tiles.map(()=>'<div><h3></h3><p></p></div>').join('');tiles.forEach((t,i)=>{const d=$('three').children[i];d.children[0].textContent=t[0];d.children[1].textContent=t[1]});
+  try{localStorage.setItem('love-mine',JSON.stringify({p:pack(f),sex:S.sex}))}catch{}pairView();
   $('bars').innerHTML=o.map(k=>`<div class="bar"><canvas width="88" height="88" data-l="${k}"></canvas><div><span></span><i style="width:${s[k]*10}%;background:${L[k].c}"></i><i class="g" style="width:${v[k]*10}%;background:${L[k].c}"></i></div><b>${s[k]*10}%<small>${v[k]*10}%</small></b></div>`).join('');
   $$('#bars .bar').forEach((e,i)=>{e.querySelector('span').textContent=tx(o[i],'n');const c=e.querySelector('canvas').getContext('2d');c.translate(44,84);petal(c,o[i],78,3)});
   $('tie').textContent=(S.tb?x.t1:'')+(s[o[1]]===s[o[2]]?x.t2:'');
@@ -538,37 +638,51 @@ function fly(k,b){if(calm||!b.animate)return 0;const r=b.getBoundingClientRect()
   const g=S.step<10||S.step===20?[geo.x,geo.y]:[geo.x2,geo.y2],x0=r.left+40,y0=r.top+r.height/2-27,x1=sc.left+g[0]-27,y1=sc.top+g[1]-27,xm=(x0+x1)/2+60,ym=Math.min(y0,y1)-10;
   cv.animate([{transform:`translate(${x0}px,${y0}px) rotate(0) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-24}px) rotate(20deg) scale(1)`,opacity:1,offset:.2},{transform:`translate(${xm}px,${ym+(y0-y1)*.25}px) rotate(200deg) scale(.95)`,offset:.65},{transform:`translate(${x1}px,${y1}px) rotate(360deg) scale(.35)`,opacity:.9}],{duration:620,easing:'ease-in-out'}).onfinish=()=>cv.remove();setTimeout(()=>cv.remove(),900);return 520}
 
-$('intro').addEventListener('submit',e=>{e.preventDefault();S.name=$('name').value.trim();S.sex=document.querySelector('[name=sex]:checked').value;S.step=0;S.mid=false;S.ans=[];S.tb=null;live.a=mk();live.b=mk();live.motes=[];view(1)});
+$('intro').addEventListener('submit',e=>{e.preventDefault();S.name=$('name').value.trim();S.sex=document.querySelector('[name=sex]:checked').value;S.step=0;S.mid=false;S.ans=[];S.tb=null;S.me=null;note='';live.a=mk();live.b=mk();live.motes=[];view(1)});
 let busy=false;
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k,w=fly(k,b);b.classList.add('hit');live.hold=performance.now()+w;
   const next=()=>{busy=false;if(S.step===20)S.tb=k;else S.ans[S.step]=k;S.step++;view(1);if(S.step===10&&!S.mid)setTimeout(pollinate,1100)};
   if(w){busy=true;const last=S.step>=19;setTimeout(next,last?700:240)}else next()});
 $('midb').addEventListener('click',()=>{S.mid=true;view(1)});
 $$('.back').forEach(b=>b.addEventListener('click',()=>{if(busy)return;S.tb=null;if(S.step<=10)S.mid=false;S.step--;S.ans.length=Math.max(0,S.step);view(1)}));
-$('again').addEventListener('click',()=>{rev=null;S={...S,step:-1,mid:false,ans:[],tb:null};view()});
+$('again').addEventListener('click',()=>{revs=[];S={...S,step:-1,mid:false,ans:[],tb:null,me:null};note='';view()});
 const jump=e=>e.scrollIntoView({behavior:calm?'auto':'smooth'});
 $('what').addEventListener('click',()=>{jump($('about'));$('abh').focus({preventScroll:true})});$('up').addEventListener('click',()=>{jump($('play'));$('name').focus({preventScroll:true})});
-$('lang').addEventListener('click',()=>{S.lang=en()?'th':'en';try{localStorage.setItem('love-lang',S.lang)}catch{}try{history.replaceState(null,'',en()?'#en':'#th')}catch{}rev=null;$('reveal').hidden=true;words();view(0,1)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='en'||h==='th')&&h!==S.lang){S.lang=h;words();view(0,1)}});
-['post','story'].forEach(f=>$('f-'+f).addEventListener('click',()=>{S.fmt=f;rev=null;['post','story'].forEach(g=>$('f-'+g).setAttribute('aria-pressed',f===g));drawCards(false)}));
+$('lang').addEventListener('click',()=>{S.lang=en()?'th':'en';try{localStorage.setItem('love-lang',S.lang)}catch{}try{if(!S.peer)history.replaceState(null,'',en()?'#en':'#th')}catch{}revs=[];$('reveal').hidden=$('reveal3').hidden=true;words();view(0,1)});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair-')){invite(location.hash);view();return}const h=location.hash.slice(1);if((h==='en'||h==='th')&&h!==S.lang){S.lang=h;words();view(0,1)}});
+['post','story'].forEach(f=>$('f-'+f).addEventListener('click',()=>{S.fmt=f;revs=[];['post','story'].forEach(g=>$('f-'+g).setAttribute('aria-pressed',f===g));drawCards(false)}));
 $('replay').addEventListener('click',()=>{$('cards').scrollTo({left:0,behavior:calm?'auto':'smooth'});jump($('head'));drawCards(true)});
 $('cards').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();$('cards').children[d>0?1:0].scrollIntoView({behavior:calm?'auto':'smooth',inline:'center',block:'nearest'})}});
 const hint=t=>$('hint').textContent=t;
-$$('.sv').forEach(b=>b.addEventListener('click',async()=>{const n=+b.dataset.n,pick=n===2?[0,1]:[n],x=u();if(pick.some(i=>!blobs[i]))return hint(x.wait);
-  const files=pick.map(i=>new File([blobs[i]],`love-flower-${i+1}-${S.fmt}.png`,{type:'image/png'}));
+$$('.sv').forEach(b=>b.addEventListener('click',async()=>{const n=+b.dataset.n,pick=n===2?[0,1]:n===3?[2]:[n],x=u(),hint=t=>$(n===3?'hint2':'hint').textContent=t;if(pick.some(i=>!blobs[i]))return hint(x.wait);
+  const files=pick.map(i=>new File([blobs[i]],`love-flower-${i===2?'pair':i+1}-${S.fmt}.png`,{type:'image/png'}));
   try{if(dl)for(const f of files)await dl.save({filename:f.name,data:f});
     else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files}))await navigator.share({files});
     else for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);await new Promise(r=>setTimeout(r,350))}
     hint(x.saved)}catch(e){hint(e?.name==='AbortError'?x.hint:x.nosave)}}));
 $('copy').addEventListener('click',async()=>{const x=u(),f=facts(),t=x.cap(who(),flower(f.o),sh(f.o[0]),join(f.gt.map(sh)))+'\n'+(location.hostname.endsWith('sommon.cloud')?`https://sommon.cloud/lovelangquizthai/${en()?'#en':''}\n`:'')+x.tag;
   try{await navigator.clipboard.writeText(t);hint(x.copied)}catch{hint(t)}});
+// couple mode controls
+async function sendLink(){const x=u(),url=toLink(pack(facts())),text=x.invt(S.name&&!en()?nt(S.name).trimStart():S.name),h=t=>$('hint2').textContent=t;
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);h(x.sent)}catch{h(url)}}
+$('inv').addEventListener('click',sendLink);$('pback').addEventListener('click',sendLink);
+$('ent').addEventListener('click',()=>ask('peer'));$('have').addEventListener('click',()=>ask('me'));$('ecancel').addEventListener('click',()=>$('enter').close());
+$('px').addEventListener('click',()=>{S.peer=null;pairView();$('hint2').textContent='';$('ph').focus({preventScroll:true})});
+$('last').addEventListener('click',()=>{const d=mine();if(!d)return;S.me=d.p;S.sex=d.sex||'';S.name=d.p.n;view(1)});
+$('erows').addEventListener('change',()=>{const[w,g]=read();$('esw').textContent=sum(w)*10+'%';$('esg').textContent=sum(g)*10+'%';$('eerr').textContent=''});
+$('eform').addEventListener('submit',e=>{e.preventDefault();const[w,g]=read(),od=t=>KS.slice().sort((a,b)=>t[KS.indexOf(b)]-t[KS.indexOf(a)]).join(''),p={n:$('ename').value.trim(),w,g,o:od(w),q:od(g)};if(!good(p)){$('eerr').textContent=u().ee;return}
+  $('enter').close();if(form==='me'){S.me=p;S.name=p.n;S.sex='';view(1)}else{S.peer=p;pairView();drawCards(false).then(()=>bloomPair())}});
+function bloomPair(){if(calm||!S.peer)return;$('reveal3').hidden=false;revs=revs.filter(v=>v.fn!==card3);revs.push({t:performance.now(),cv:$('reveal3'),fn:card3})}
+$('prep').addEventListener('click',()=>{jump($('ptitle'));bloomPair()});$('see').addEventListener('click',()=>{jump($('pair'));setTimeout(bloomPair,350)});
+io.observe($('duoart'));document.body.append($('enter'));
 const ro=new ResizeObserver(()=>{dirty=true});ro.observe($('sheet'));io.observe($('scene'));
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({...S,typed:$('name').value}));
 const boot=d=>{try{const l=localStorage.getItem('love-lang');if(l==='en'||l==='th')S.lang=l}catch{}
-  if(d&&d.v>=2&&Array.isArray(d.ans)){const{typed,...x}=d;S={...S,...x,v:3};if(S.step>10)S.mid=true;$('name').value=typed||'';if(S.sex)$('s'+S.sex).checked=true}
-  const h=location.hash.slice(1);if(h==='en'||h==='th')S.lang=h;words();view();requestAnimationFrame(tick)};
+  if(d&&d.v>=2&&Array.isArray(d.ans)){const{typed,...x}=d;S={...S,...x,v:3};if(S.step>10)S.mid=true;if(S.peer&&!good(S.peer))S.peer=null;if(S.me&&!good(S.me))S.me=null;$('name').value=typed||'';if(S.sex)$('s'+S.sex).checked=true}
+  const h=location.hash.slice(1);if(h==='en'||h==='th')S.lang=h;else{const l=invite(location.hash);try{if(l&&!localStorage.getItem('love-lang'))S.lang=l}catch{S.lang=l||S.lang}}words();view();requestAnimationFrame(tick)};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 const show=()=>$$('.sv').forEach(b=>b.hidden=false);
 if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;if(d)show()}).catch(()=>{});
