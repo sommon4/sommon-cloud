@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love language flower</title>
+<meta name="description" content="A free love language quiz. Answer 20 questions, watch your flower open, and get two cards to save and share.">
+<link rel="canonical" href="https://sommon.cloud/lovelangquiz/">
+<link rel="alternate" hreflang="th" href="https://sommon.cloud/lovelangquizthai/"><link rel="alternate" hreflang="en" href="https://sommon.cloud/lovelangquiz/">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:url" content="https://sommon.cloud/lovelangquiz/">
+<meta property="og:title" content="Which flower is your love language?">
+<meta property="og:description" content="Answer 20 questions and get your own flower cards to share. Invite someone to compare.">
+<meta property="og:image" content="https://sommon.cloud/lovelangquiz/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Cg fill='%23f0452f'%3E%3Ccircle cy='-8' r='7'/%3E%3Ccircle cy='8' r='7'/%3E%3Ccircle cx='-8' r='7'/%3E%3Ccircle cx='8' r='7'/%3E%3C/g%3E%3Ccircle r='5' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Chonburi&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc4d6;--ink:#4a0d22;--near:#7a1533;--cream:#fff6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Chonburi,Anuphan,serif;font-weight:400;line-height:1.3;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,5vw,46px)}h1 span{display:inline-block}h2{font-size:clamp(25px,4vw,36px)}h3{font-size:20px}
+p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border-radius:26px;border:2px solid currentColor;background:none;padding:8px 22px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.dark{background:var(--near);color:var(--cream)}.dark button.go{background:var(--cream);color:var(--near);border-color:var(--cream)}
+@media(hover:hover){button:hover{text-decoration:underline;text-underline-offset:4px}}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}.small{font-size:14.5px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{position:absolute;z-index:3;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}#bar button{pointer-events:auto;min-height:44px;padding:4px 16px;background:var(--bg);font-size:15px}
+#play{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:minmax(24vh,1fr) auto;grid-template-rows:minmax(24svh,1fr) auto}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#sheet{grid-row:2;position:relative;z-index:1;padding:8px 20px 26px}
+.panel{display:grid;gap:14px;max-width:520px;width:100%;margin:auto}
+label{font-weight:600;display:grid;gap:6px}
+#name{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--cream);color:#2b0a16;padding:8px 16px}
+fieldset{border:0;padding:0;margin:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}legend{font-weight:600;padding:0 0 6px}
+fieldset label{position:relative;display:block}fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset span{display:grid;place-items:center;min-height:50px;border:2px solid var(--cream);border-radius:14px}
+fieldset input:checked+span{background:var(--cream);color:var(--near)}fieldset input:focus-visible+span{outline:3px solid var(--cream);outline-offset:3px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:start;border-radius:18px;padding:11px 18px;line-height:1.45;min-height:54px}
+.opts button.hit{background:var(--cream);color:var(--near)}
+@media(hover:hover){.opts button:hover{background:var(--cream);color:var(--near);text-decoration:none}}
+.row #count{margin-inline-start:auto}
+.fly{position:fixed;z-index:9;left:0;top:0;pointer-events:none;width:54px;height:54px}
+@media(max-width:639px) and (max-height:720px){#sheet{padding-bottom:16px;font-size:16px;line-height:1.5}.panel{gap:10px}.opts{gap:8px}.opts button{padding:7px 16px;min-height:46px;line-height:1.35}#sheet #q{font-size:20px!important}#sheet h1{font-size:27px}#sheet .back{min-height:44px;padding-block:4px}}
+@media(min-width:860px),(min-width:640px) and (orientation:landscape){#play{grid-template-rows:auto;padding:62px 5vw 32px;align-content:center;justify-items:end}#sheet{grid-row:1}#sheet{width:min(520px,46vw);border-radius:28px;padding:32px}}
+@media(min-width:640px) and (max-height:500px) and (orientation:landscape){#bar{right:auto;gap:8px}#play{padding:10px 3vw}#sheet{width:55vw;max-width:620px;padding:14px 22px;font-size:16px;line-height:1.45}.panel{gap:9px;max-width:none}.opts{gap:7px}.opts button{padding:6px 16px;min-height:44px;line-height:1.3}#sheet #q{font-size:19px!important}#sheet h1{font-size:26px}#sheet .back{min-height:44px;padding-block:2px}}
+</style>
+<div id="bar"><button type="button" id="motion"></button><button type="button" id="lang" lang="th">ไทย</button></div>
+<main>
+<section id="play">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="sheet" class="dark">
+  <form class="panel" id="intro">
+    <h1><span data-h="0">Which flower</span> <span data-h="1">is your love language?</span></h1>
+    <p id="lead">Answer 20 questions and watch your flower open with every answer. You get 2 cards to save and share.</p>
+    <label for="name"><span data-t="name">Name on your cards</span>
+      <input id="name" maxlength="18" autocomplete="off" placeholder="Your nickname"></label>
+    <fieldset><legend data-t="set">Choose your question set</legend><div class="pair">
+      <label for="sF"><input type="radio" name="sex" id="sF" value="F" required><span data-t="F">Women</span></label>
+      <label for="sM"><input type="radio" name="sex" id="sM" value="M"><span data-t="M">Men</span></label></div></fieldset>
+    <div class="row"><button class="go" data-t="go">Plant my flower</button><button type="button" id="last" hidden></button><button type="button" id="have" data-t="ent" hidden></button><button type="button" id="what" data-t="what">What is a love language?</button></div>
+    <p class="small" data-t="priv">Your name and answers stay on your device.</p>
+  </form>
+  <div class="panel" id="quiz" hidden>
+    <p id="part" class="small" style="font-weight:600"></p>
+    <h2 id="q" tabindex="-1" style="font-size:clamp(22px,3vw,29px)"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="row"><button type="button" class="back" data-t="back">Back</button><span id="count" aria-live="polite"></span></div>
+  </div>
+  <div class="panel" id="mid" hidden>
+    <h2 id="midh" tabindex="-1" data-t="midh"></h2><p data-t="midp"></p>
+    <div class="row"><button type="button" class="go" id="midb" data-t="midb"></button><button type="button" class="back" data-t="back">Back</button></div>
+  </div>
+  </div>
+</section>
+
+<style>
+.talk{padding-block:clamp(40px,7vw,80px);display:grid;gap:16px}.talk p{max-width:64ch}
+.five{display:grid}
+.five article{display:flex;flex-direction:column;gap:6px;padding-top:26px}.five article div{padding-inline:max(20px,4vw)}.five h3{font-size:25px}
+.five canvas{width:100%;height:230px;margin-top:auto;display:block}
+.two{display:grid;gap:32px;padding-block:clamp(40px,7vw,80px)}.two div{display:grid;gap:10px;align-content:start;justify-items:start}
+@media(min-width:860px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}.five article div{padding-inline:20px}.five h3{font-size:21px}.five canvas{height:250px}.two{grid-template-columns:repeat(3,1fr);gap:48px}}
+</style>
+<section id="about">
+  <div class="wrap talk"><h2 data-t="what" id="abh" tabindex="-1">What is a love language?</h2><p data-t="ab1"></p><p data-t="ab2"></p></div>
+  <div class="five" id="five"></div>
+  <div class="wrap two"><div><h2 data-t="pair"></h2><p data-t="pd"></p></div><div><h2 data-t="why"></h2><p data-t="whyp"></p><button type="button" class="go" id="up" data-t="up"></button></div>
+  <div><h2 data-t="res"></h2><p data-t="resp"></p><p><a href="https://doi.org/10.1177/09637214231217663" data-t="src"></a></p></div></div>
+</section>
+
+<style>
+#head{padding-block:66px 20px;display:grid;gap:12px}#head p{max-width:60ch}
+.cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:max(20px,4vw,calc((100vw - 1120px)/2 + 4vw));padding-bottom:6px}
+.cards figure{margin:0;flex:0 0 min(84vw,480px);scroll-snap-align:center;display:grid;gap:10px;align-content:start;justify-items:start}
+.cards figcaption{font-weight:600}
+.shot{position:relative;width:100%;aspect-ratio:4/5;border-radius:10px;overflow:hidden}.shot.story{aspect-ratio:9/16}
+.shot img,.shot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.act{padding-block:20px 44px;display:grid;gap:12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.three{display:grid;gap:28px;padding-block:clamp(40px,6vw,64px)}.three p{margin-top:6px}
+#score{padding-block:44px 56px;display:grid;gap:22px}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 56px;gap:12px;align-items:center}
+.bar canvas{width:44px;height:44px}
+.bar i{display:block;height:12px;border-radius:6px;margin-top:3px;min-width:3px;border:1.5px solid var(--ink);transform-origin:left}
+.bar .g{height:6px}.bar small{display:block;font-size:15px;font-weight:500;line-height:1.2}.bar b{line-height:1.3;font-size:21px;font-weight:600;text-align:end}
+footer{font-size:14.5px;border-top:2px solid var(--ink);padding-top:18px;max-width:75ch}
+@media(min-width:860px){.three{grid-template-columns:repeat(3,1fr)}.cards figure{flex-basis:min(46vw,480px)}}
+</style>
+<section id="result" hidden>
+  <div class="wrap" id="head"><h1 id="rname" tabindex="-1"></h1><p id="rmain"></p><div class="row"><button type="button" class="go" id="see" hidden></button></div></div>
+  <div class="cards" id="cards" tabindex="0">
+    <figure><figcaption data-t="c1"></figcaption><div class="shot"><img id="card" alt=""><canvas id="reveal" aria-hidden="true"></canvas></div><button type="button" class="sv" data-n="0" data-t="save" hidden></button></figure>
+    <figure><figcaption data-t="c2"></figcaption><div class="shot"><img id="card2" alt=""></div><button type="button" class="sv" data-n="1" data-t="save" hidden></button></figure>
+  </div>
+  <div class="wrap act">
+    <div class="row"><button type="button" class="go sv" data-n="2" data-t="save2" hidden></button><button type="button" id="copy" data-t="copy"></button><button type="button" id="replay" data-t="replay"></button></div>
+    <div class="row seg" role="group"><button type="button" id="f-post" data-t="post"></button><button type="button" id="f-story" data-t="story"></button></div>
+    <p class="small" id="hint" aria-live="polite"></p>
+  </div>
+  <div class="dark"><div class="wrap three" id="three"></div></div>
+<style>
+#pair{padding-block:clamp(40px,6vw,72px)}
+.duo{display:grid;gap:24px;align-items:center}.duo>div{display:grid;gap:14px;justify-items:start}#duoart{width:100%;max-width:360px;aspect-ratio:1/1;margin:auto}
+#pyes{display:grid;gap:26px}#pyes .duo{align-items:start}#ptext{display:grid;gap:18px}#ptext p{margin-top:4px}
+.pic{width:100%;max-width:480px}.pic .shot{width:100%}
+#wings{display:grid;gap:28px}.wing{display:grid;gap:8px}.wh{display:grid;grid-template-columns:1fr 1fr;gap:88px}.wh b:first-child{text-align:end}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:8px;align-items:center}.wr em{font-style:normal;text-align:center;font-size:15px}
+.wr span{display:flex;gap:8px;align-items:center}.wr span:first-child{justify-content:flex-end}.wr i{height:14px;border-radius:7px;min-width:3px;border:1.5px solid var(--ink);flex:0 1 auto}.wr small{font-size:14px;flex:none}
+dialog{border:0;border-radius:24px;padding:22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--cream);background:var(--near)}dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}#ename{min-height:48px;border:0;border-radius:12px;background:var(--cream);color:#2b0a16;padding:8px 14px;width:100%}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;margin-bottom:6px}.er select{font:inherit;min-height:44px;width:100%;border:0;border-radius:10px;background:var(--cream);color:#2b0a16;padding:4px 8px}
+@media(min-width:860px){.duo{grid-template-columns:1fr 1fr;gap:56px}#wings{grid-template-columns:1fr 1fr;gap:56px}}
+</style>
+  <div class="wrap" id="pair">
+    <div id="pno" class="duo"><canvas id="duoart" data-k="D" aria-hidden="true"></canvas><div><h2 id="ph" tabindex="-1" data-t="pair"></h2><p data-t="pd"></p>
+      <div class="row"><button type="button" class="go" id="inv" data-t="inv"></button><button type="button" id="ent" data-t="ent"></button></div><p class="small" data-t="pp"></p></div></div>
+    <div id="pyes" hidden><h2 id="ptitle"></h2>
+      <div class="duo"><div class="pic"><div class="shot"><img id="card3" alt=""><canvas id="reveal3" aria-hidden="true" hidden></canvas></div>
+        <div class="row"><button type="button" class="go sv" data-n="3" data-t="ps" hidden></button><button type="button" id="prep" data-t="pr"></button></div></div>
+        <div><div id="ptext"></div><div class="row"><button type="button" id="pback"></button><button type="button" id="px" data-t="px"></button></div><p class="small" data-t="pp"></p></div></div>
+      <div id="wings"></div></div>
+    <p class="small" id="hint2" aria-live="polite" style="overflow-wrap:anywhere;margin-top:12px;font-weight:600"></p>
+  </div>
+  <dialog id="enter" class="dark" aria-labelledby="eh"><form id="eform"><h2 id="eh" style="font-size:24px"></h2><p class="small" data-t="ep"></p>
+    <label for="ename"><span data-t="en"></span><input id="ename" maxlength="18" autocomplete="off"></label>
+    <div><div class="er small"><span></span><b data-t="ew"></b><b data-t="eg"></b></div><div id="erows"></div></div>
+    <p class="small" id="eerr" role="alert"></p><div class="row"><button class="go" data-t="eo"></button><button type="button" id="ecancel" data-t="ec"></button></div></form></dialog>
+  <div class="wrap" id="score"><div><h2 data-t="bh"></h2><p data-t="bp"></p></div>
+    <div class="bars" id="bars"></div><p class="small" id="tie"></p>
+    <div class="row"><button type="button" id="again" data-t="again"></button></div>
+    <footer><span data-t="foot"></span> <a href="https://doi.org/10.1177/09637214231217663" data-t="src"></a></footer></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), $$=q=>[...document.querySelectorAll(q)], TAU=Math.PI*2, KS=['W','T','G','A','P'], CREAM='#fff6e6';
+// The phone's Reduce Motion setting turns off the large movements. The small scenes still play, and the button changes both.
+let mo=null;try{mo=localStorage.getItem('love-motion')}catch{}
+let calm=mo?mo==='0':matchMedia('(prefers-reduced-motion:reduce)').matches;const still=()=>mo==='0';
+// W คำพูด, T เวลา, G ของขวัญ, A การดูแล, P สัมผัส
+const L={
+W:{n:'คำพูดที่ดีต่อใจ',c:'#ffd23f',d:'#e89a12',bg:'#0f5a5e',far:'#1c7678',near:'#0a4043',sun:'#ff8f6b',ink:'#fff3cf',
+  first:'คำหวาน',second:'ช่างกระซิบ',line:'รักกันก็บอกกันบ้างนะ',
+  feel:'ได้ยินคำชม คำขอบคุณ หรือคำว่ารักแบบตรง ๆ แค่ประโยคเดียว คุณก็เก็บไปยิ้มได้หลายวัน',
+  ask:'“วันนี้ชอบอะไรในตัวเรา บอกมาสักอย่างสิ”',care:'คำพูดแรง ๆ ตอนโกรธอาจฝังใจคุณนานกว่าที่คนพูดคิด ลองบอกเขาไว้ตั้งแต่ตอนที่ยังดี ๆ กันอยู่'},
+T:{n:'เวลาที่มีให้กัน',c:'#3f63e8',d:'#2338a8',bg:'#ffb38a',far:'#f98e6d',near:'#7b2d52',sun:'#fff0c2',ink:'#1b1f5c',
+  first:'เคียงข้าง',second:'ยามเย็น',line:'วางมือถือก่อน แล้วมานั่งด้วยกัน',
+  feel:'เขาอยู่กับคุณจริง ๆ ทั้งตัวและใจ ไม่ต้องไปไหนไกล แค่ได้คุยกันหรือนั่งเงียบ ๆ ด้วยกันก็พอ',
+  ask:'“เย็นนี้ขอสักครึ่งชั่วโมงนะ ไม่เล่นมือถือ อยู่กันแค่สองคน”',care:'เวลาเขายุ่ง คุณอาจรู้สึกว่าตัวเองไม่สำคัญ ลองนัดเวลากันให้แน่นอน ดีกว่ารอให้เขาว่าง'},
+G:{n:'ของขวัญแทนใจ',c:'#ff6fae',d:'#cf2d78',bg:'#571034',far:'#7c1c4b',near:'#350820',sun:'#ffb545',ink:'#ffe3ee',
+  first:'ของฝาก',second:'ห่อริบบิ้น',line:'แค่จำได้ว่าฉันชอบอะไรก็พอ',
+  feel:'ได้ของเล็ก ๆ ที่ทำให้รู้ว่าตอนไม่ได้เจอกันเขาก็ยังนึกถึงคุณ ราคาเท่าไรไม่สำคัญเลย',
+  ask:'“ไปเที่ยวแล้วเอาของมาฝากด้วยนะ เปลือกหอยอันเดียวก็ได้”',care:'คนอื่นอาจเข้าใจว่าคุณอยากได้ของแพง ลองบอกเขาว่าที่จริงคุณแค่อยากรู้ว่าเขาใส่ใจ'},
+A:{n:'การดูแลที่ลงมือทำ',c:'#1fa06d',d:'#0c6a4a',bg:'#ffd95e',far:'#f7b733',near:'#0e4a38',sun:'#ff7d52',ink:'#0d3b2e',
+  first:'แรงใจ',second:'ใจดี',line:'เหนื่อยก็แบ่งกันมาคนละครึ่ง',
+  feel:'มีคนมาช่วยแบ่งเบาเรื่องในแต่ละวัน โดยที่คุณไม่ต้องพูดซ้ำ',
+  ask:'“อาทิตย์นี้งานเยอะมาก ช่วยดูเรื่องกับข้าวให้หน่อยได้ไหม”',care:'คุณอาจรอให้เขาสังเกตเองว่าต้องช่วยอะไร แต่บางคนมองไม่ออกจริง ๆ บอกไปตรง ๆ ว่าอยากให้ช่วยเรื่องไหนจะง่ายกว่า'},
+P:{n:'สัมผัสที่อบอุ่น',c:'#f0452f',d:'#b01c28',bg:'#ffc4d6',far:'#ff9dbb',near:'#7a1533',sun:'#fff4e0',ink:'#4a0d22',
+  first:'อ้อมกอด',second:'แสนอุ่น',line:'ขอกอดนาน ๆ อีกนิดนะ',
+  feel:'ได้จับมือกัน หรือมีคนกอดตอนกลับถึงบ้าน แค่นั้นก็รู้สึกดีกว่าคำพูดยาว ๆ',
+  ask:'“ก่อนออกจากบ้าน ขอกอดทีนึงนะ”',care:'เวลาอยู่ไกลกัน คุณอาจเหงาง่ายกว่าคนอื่น และอย่าลืมว่าแต่ละคนสบายใจกับการสัมผัสไม่เท่ากัน ถามกันก่อนเสมอ'}};
+const Q={F:[
+['คุณเป็นคนที่จำวันสำคัญของทุกคนได้ ถ้าถึงวันของคุณบ้าง อยากให้เขาทำอะไรให้',{W:'เขียนจดหมายบอกว่าคุณสำคัญกับเขายังไง',T:'วางแผนเที่ยวด้วยกันทั้งวัน โดยที่คุณไม่ต้องคิดอะไรเลย',G:'ให้ของที่คุณเคยเปรยไว้นานจนตัวเองยังลืม'}],
+['ดูแลคนอื่นมาทั้งวันจนหมดแรง กลับถึงบ้านแล้วอยากเจออะไร',{A:'งานบ้านเสร็จเรียบร้อย โดยที่คุณไม่ต้องขอ',P:'เขาดึงเข้าไปกอด โดยไม่ถามอะไรสักคำ',T:'เขามานั่งข้าง ๆ แล้วฟังคุณเล่าจนจบ'}],
+['ช่วงที่ส่องกระจกแล้วไม่ชอบตัวเองเลย อะไรทำให้คุณรู้สึกดีขึ้น',{G:'เขาซื้อชุดที่คุณอยากใส่แต่ไม่กล้าซื้อมาให้',W:'เขาบอกว่า “สำหรับเรา เธอน่ารักเสมอเลยนะ”',P:'เขากอดคุณจากข้างหลังเหมือนทุกวัน'}],
+['คุณทำเพื่อคนอื่นมานานจนลืมดูแลตัวเอง อยากให้เขาทำอะไรให้มากที่สุด',{T:'ชวนไปเดตกันสองคน เหมือนตอนคบกันใหม่ ๆ',A:'รับทุกหน้าที่แทนหนึ่งวัน ให้คุณได้พักจริง ๆ',G:'ซื้อของสำหรับงานอดิเรกที่คุณเคยรักมาให้'}],
+['คุณได้งานในฝัน แต่คนรอบตัวไม่เห็นด้วย อยากให้เขาอยู่ข้างคุณแบบไหน',{A:'ช่วยจัดการเรื่องอื่น ๆ ให้คุณไปทำงานนั้นได้',W:'บอกว่า “ทำเลย เราเชื่อในตัวเธอ”',T:'นั่งคุยเป็นเพื่อนจนดึก ไม่เร่งให้ตัดสินใจ'}],
+['คุณร้องไห้โดยที่ตัวเองก็ไม่รู้ว่าเพราะอะไร อยากให้เขาทำยังไง',{P:'กอดไว้เฉย ๆ จนกว่าคุณจะหยุดร้อง',A:'จัดการเรื่องที่ค้างอยู่ให้ จะได้ไม่ต้องห่วงอะไร',W:'บอกว่า “ร้องได้เลย ไม่ต้องมีเหตุผลหรอก”'}],
+['คบกันมานานแล้ว อะไรทำให้คุณรู้สึกว่าเขายังรักคุณเหมือนเดิม',{G:'เห็นของที่คุณชอบเมื่อไร เขาซื้อกลับมาฝากทุกที',P:'เขายังจับมือคุณทุกครั้งที่เดินด้วยกัน',T:'เขายังวางมือถือมาฟังเรื่องจุกจิกของคุณ'}],
+['คุณดูแลบ้านมาตลอดแต่ไม่เคยมีใครพูดถึง อยากให้เขาทำยังไงให้รู้ว่าเขาเห็น',{W:'พูดขอบคุณ และบอกได้ว่าคุณทำอะไรไว้บ้าง',G:'ให้ของขวัญแทนคำขอบคุณสักชิ้น',A:'แบ่งงานบ้านไปเป็นหน้าที่ของเขาเลย ไม่ใช่แค่ช่วยเป็นครั้งคราว'}],
+['คืนที่คุณเริ่มกลัวว่าความรักจะจืดจาง คุณต้องการอะไรที่สุด',{T:'ได้นั่งคุยเปิดใจกันแค่สองคน',W:'ได้ยินเขาพูดชัด ๆ ว่ายังรัก',P:'ได้กอดกันนาน ๆ จนหายกลัว'}],
+['คุณป่วยจนแทบไม่ไหวแต่ยังฝืนยิ้ม อยากให้เขาดูแลแบบไหน',{P:'นั่งลูบหลังให้จนหลับ',G:'ซื้อถุงร้อนกับของโปรดมาให้ โดยที่คุณไม่ต้องบอก',A:'พาไปหาหมอ แล้วคอยเตือนให้กินยา'}],
+['คนรักของคุณเพิ่งทำเรื่องยากสำเร็จ คุณจะแสดงความยินดียังไง',{W:'บอกเขาว่าคุณภูมิใจในตัวเขาแค่ไหน',T:'ยกเลิกนัดอื่น แล้วไปฉลองกันสองคน',G:'หาของขวัญให้เขาเก็บไว้เป็นที่ระลึก'}],
+['เขาดูเงียบ ๆ ไป แต่บอกว่า “ไม่มีอะไร” คุณมักจะทำยังไง',{A:'ช่วยทำเรื่องอื่น ๆ แทน ให้เขาได้พัก',P:'ขยับเข้าไปซบ หรือจับมือเขาไว้',T:'นั่งเป็นเพื่อน จนกว่าเขาจะพร้อมเล่า'}],
+['ถ้าต้องห่างกันหลายเดือน คุณอยากทิ้งอะไรไว้ให้เขาหายคิดถึง',{G:'ของใช้ประจำตัวของคุณสักชิ้น',W:'จดหมายหลายฉบับ ไว้เปิดอ่านวันที่คิดถึง',P:'กอดแน่น ๆ นาน ๆ ก่อนจากกัน'}],
+['เขาเล่าว่าตอนเด็ก ๆ ไม่เคยมีใครจัดวันเกิดให้ ปีนี้คุณจะทำอะไรให้เขา',{T:'ลางานมาอยู่กับเขาทั้งวัน',A:'ทำเค้กและจัดงานให้เองทุกอย่าง',G:'หาของขวัญที่เขาเคยอยากได้ตอนเด็กมาให้'}],
+['สิ่งที่เขาทุ่มเทมาหลายปีพังลงไม่เป็นท่า คุณจะอยู่ข้างเขายังไง',{A:'ช่วยเคลียร์ปัญหาและเริ่มใหม่ไปด้วยกัน',W:'บอกเขาว่า “เธอยังเก่งเหมือนเดิมนะ”',T:'อยู่เป็นเพื่อนเขาทุกเย็น ถึงจะไม่ได้คุยอะไรกัน'}],
+['คุณเป็นฝ่ายผิด และรู้ว่าทำให้เขาเสียใจ คุณจะง้อเขายังไง',{P:'เข้าไปจับมือ แล้วค่อย ๆ กอดเขา',A:'ปรับปรุงตัวให้เขาเห็นจริง ๆ',W:'ขอโทษตรง ๆ และบอกว่ารู้ตัวว่าผิดตรงไหน'}],
+['วันที่จู่ ๆ ก็รู้สึกรักเขามากเป็นพิเศษ คุณมักจะเผลอทำอะไร',{G:'ซื้อของติดมือกลับไปฝาก',P:'กอดหรือหอมแก้มเขาบ่อยกว่าทุกวัน',T:'ชวนเขาอยู่ด้วยกันต่ออีกหน่อย ยังไม่อยากแยก'}],
+['พ่อแม่ของเขาป่วย และเขาเหนื่อยมาก คุณจะช่วยเขายังไง',{W:'คอยบอกเขาว่า “เธอทำดีที่สุดแล้วนะ”',G:'ส่งของกินของใช้ไปให้ถึงโรงพยาบาล',A:'ไปเฝ้าไข้แทน ให้เขาได้กลับไปนอน'}],
+['ก่อนนอนในวันธรรมดา คุณบอกรักเขาแบบไหนบ่อยที่สุด',{T:'นอนคุยกันว่าวันนี้เจออะไรมาบ้าง',W:'พูดว่า “รักนะ” หรือ “ขอบคุณนะ”',P:'นอนกอดเขา'}],
+['ถ้าได้แก่ไปด้วยกัน คุณอยากให้เขานึกถึงความรักของคุณจากอะไร',{P:'มือที่จับกันไว้ทุกครั้งที่เดินด้วยกัน',G:'ของขวัญที่คุณตั้งใจเลือกให้ทุกปี',A:'เรื่องเล็ก ๆ ที่คุณทำให้เขาทุกเช้า'}]],
+M:[
+['ไม่ค่อยมีใครถามว่าคุณอยากได้อะไร ถ้ามีคนถามจริง ๆ คุณจะตอบว่าอะไร',{W:'อยากได้ยินว่าที่ทำมาทั้งหมดมันมีความหมาย',T:'อยากมีคนอยู่ด้วย โดยที่ไม่ต้องเก่งตลอดเวลา',G:'อยากได้ของที่ชอบจากคนที่จำได้ โดยไม่ต้องบอก'}],
+['คุณเครียดมาก แต่บอกทุกคนว่า “ไหว” ลึก ๆ แล้วอยากให้เขาทำอะไร',{A:'จัดการเรื่องที่บ้านไว้ให้ คุณจะได้พัก',P:'เดินเข้ามากอด ไม่ต้องพูดอะไร',T:'นั่งเป็นเพื่อน จนกว่าคุณจะอยากเล่าเอง'}],
+['คุณไม่ค่อยได้รับคำชมหรือความใส่ใจมานานแล้ว วันนี้อะไรจะทำให้คุณใจฟูที่สุด',{G:'เขาให้ของที่ถูกใจคุณมาก เพราะเขารู้ใจคุณจริง ๆ',W:'เขาพูดขึ้นมาเฉย ๆ ว่า “โชคดีจังที่มีเธอ”',P:'เขาเข้ามากอดคุณก่อน'}],
+['วันเกิดที่คุณบอกว่า “ไม่ต้องทำอะไรให้หรอก” ลึก ๆ แล้วแอบหวังอะไร',{T:'เขาเคลียร์คิวมาอยู่กับคุณทั้งวัน',A:'เขาลงมือทำเมนูที่คุณชอบตั้งแต่เด็กให้กิน',G:'เขาซื้อของที่คุณเคยหยิบดูแล้ววางคืนมาให้'}],
+['รายได้คุณหายไปครึ่งหนึ่ง จนรู้สึกว่าตัวเองไม่ดีพอ อะไรช่วยคุณได้มากที่สุด',{A:'เขาช่วยวางแผนการเงินและหาทางออกด้วยกัน',W:'เขาบอกว่า “เรารักเธอ ไม่ได้รักเงินเดือนเธอ”',T:'เขายังไปเดินเล่นกับคุณทุกเย็นเหมือนเดิม'}],
+['คุณร้องไห้ต่อหน้าเขาเป็นครั้งแรก อยากให้เขาทำยังไง',{P:'ดึงเข้าไปกอด ให้คุณซบไหล่',A:'จัดการเรื่องอื่นแทน ไม่ให้ใครมารบกวนคุณ',W:'บอกว่า “ร้องได้เลย ไม่ต้องเข้มแข็งตลอดก็ได้”'}],
+['คุณมีของรักของชอบที่คนอื่นมองว่าไร้สาระ เขาทำแบบไหนแล้วคุณรู้สึกว่าเขารัก',{G:'หาชิ้นที่คุณตามหามานานมาเซอร์ไพรส์',P:'นั่งพิงคุณอยู่ข้าง ๆ ตอนที่คุณกำลังเพลิน',T:'มานั่งเล่นด้วย ทั้งที่ตัวเองไม่ได้อิน'}],
+['คุณเป็นเสาหลักมานานจนทุกคนเคยชิน อยากให้เขาทำยังไงให้รู้ว่าเขาเห็น',{W:'บอกว่า “ขอบคุณนะ รู้ว่าเธอเหนื่อย”',G:'ซื้อของที่คุณอยากได้แต่ไม่ยอมซื้อให้ตัวเองมาให้',A:'แบ่งเรื่องที่คุณแบกอยู่ไปทำแทนบ้าง'}],
+['ทะเลาะกันจนคุณต้องเดินออกไปสงบสติอารมณ์ กลับมาแล้วอยากเจออะไร',{T:'เขานั่งรอ พร้อมจะค่อย ๆ คุยกัน',W:'เขาบอกว่า “โกรธก็โกรธ แต่ยังรักอยู่นะ”',P:'เขาเข้ามาจับมือก่อนจะเริ่มคุย'}],
+['คุณป่วยแต่ยังดื้อจะไปทำงาน เขาทำแบบไหนแล้วคุณใจอ่อน',{P:'เอามือแตะหน้าผาก แล้วกอดไว้ไม่ให้ลุก',G:'ซื้อของโปรดมาล่อให้นอนพักอยู่บ้าน',A:'ต้มข้าวต้มให้ แล้วพาไปหาหมอ'}],
+['เขากำลังจะไปทำเรื่องที่กลัวมาตลอด คุณให้กำลังใจเขายังไง',{W:'บอกเขาว่า “เธอทำได้อยู่แล้ว”',T:'ลางานไปเป็นเพื่อนเขา',G:'ให้ของเล็ก ๆ พกติดตัวไว้เป็นกำลังใจ'}],
+['เขาบอกว่า “ไม่เป็นไร” แต่คุณรู้ว่าไม่จริง คุณมักจะทำยังไง',{A:'หาให้เจอว่าเรื่องอะไร แล้วช่วยแก้ให้',P:'ดึงเขาเข้ามากอดก่อน',T:'หยุดทุกอย่าง แล้วนั่งรอฟังเขา'}],
+['คุณคิดถึงเขามากแต่ปากแข็ง สุดท้ายคุณแสดงออกยังไง',{G:'ซื้อของฝากไปให้ เพราะเห็นแล้วนึกถึงเขา',W:'พิมพ์ ๆ ลบ ๆ อยู่นาน แล้วก็ส่งไปว่าคิดถึง',P:'พอเจอหน้าก็กอดแน่นกว่าทุกที'}],
+['เขาเคยเล่าถึงความฝันที่ล้มเลิกไปแล้ว คุณอยากทำอะไรให้เขา',{T:'หาเวลาว่างไปทำสิ่งนั้นด้วยกัน',A:'จัดมุมในบ้านให้เขาได้เริ่มใหม่',G:'ซื้ออุปกรณ์ชิ้นแรกมาให้เขา'}],
+['คุณมัวแต่ทำงานจนไม่ค่อยได้สนใจเขามาหลายเดือน จะชดเชยให้เขายังไง',{A:'ทำงานบ้านแทนเขาทั้งหมด ให้เขาได้พัก',W:'ขอโทษตรง ๆ และบอกว่าเขาสำคัญแค่ไหน',T:'ยกวันหยุดให้เขาทั้งวัน ไม่แตะงานเลย'}],
+['คุณผิดเต็ม ๆ แต่ฟอร์มจัด ขอโทษไม่ค่อยเป็น คุณจะเริ่มง้อยังไง',{P:'เข้าไปกอดจากข้างหลังเงียบ ๆ',A:'รีบแก้เรื่องที่ทำพลาดให้เรียบร้อย',W:'ยอมเสียฟอร์ม พูดว่า “ขอโทษนะ ผิดเอง”'}],
+['อยู่ดี ๆ ก็รู้สึกรักเขามากขึ้นมา คุณมักจะเผลอทำอะไร',{G:'แวะซื้อของที่เขาชอบไปฝาก',P:'โอบไหล่หรือหอมหัวเขา',T:'ชวนไปนั่งรถเล่นกันสองคน'}],
+['เขาเพิ่งสูญเสียคนในครอบครัว คุณจะอยู่ข้างเขายังไง',{W:'บอกเขาว่า “ร้องไห้ได้เลยนะ เราอยู่ตรงนี้”',G:'หารูปเก่า ๆ มาใส่กรอบให้เขาเก็บไว้',A:'ช่วยจัดการเรื่องงานศพและธุระต่าง ๆ แทน'}],
+['ก่อนแยกกันไปทำงานตอนเช้า คุณบอกรักเขาแบบไหนบ่อยที่สุด',{T:'ตื่นเร็วขึ้นมากินมื้อเช้าด้วยกัน',W:'บอกว่า “รักนะ ตั้งใจทำงานล่ะ”',P:'กอดหรือหอมก่อนออกจากบ้าน'}],
+['ถ้าได้แก่ไปด้วยกัน คุณอยากให้เขานึกถึงความรักของคุณจากอะไร',{P:'ไหล่ที่ให้เขาซบได้เสมอ',G:'ของขวัญทุกชิ้นที่คุณตั้งใจเลือกให้',A:'ทุกอย่างในบ้านที่คุณคอยซ่อมคอยดูแล'}]]};
+const DEEP={F:{W:'คุณอาจเคยโดนบอกว่า “คิดมาก” จนไม่กล้าถามว่ายังรักกันอยู่ไหม แต่การอยากได้ยินคำว่ารักบ่อย ๆ ไม่ได้แปลว่าคุณงี่เง่าเลย',
+T:'คุณอาจรับฟังทุกคนเสมอ แต่ไม่ค่อยมีใครหยุดฟังคุณ คุณไม่ได้อยากให้เขาอยู่ด้วยตลอดเวลา แค่ตอนที่อยู่ ขอให้อยู่ด้วยกันจริง ๆ',
+G:'คุณอาจจำได้เสมอว่าใครชอบอะไร และแอบหวังให้มีคนจำเรื่องของคุณได้บ้าง ของชิ้นเล็ก ๆ จึงมีความหมายมาก เพราะมันบอกว่าคุณอยู่ในใจเขา',
+A:'คุณอาจแบกอะไรไว้หลายอย่างโดยที่ไม่มีใครรู้ พอมีคนมาช่วยโดยไม่ต้องเอ่ยปาก คุณจึงรู้สึกว่าไม่ได้สู้อยู่คนเดียว',
+P:'บางวันคุณก็เหนื่อยเกินกว่าจะอธิบาย แค่มีคนกอดไว้ คุณก็รู้สึกปลอดภัยและไม่ต้องฝืนเข้มแข็งอีก'},
+M:{W:'คุณอาจมีแต่คนมาขอให้ช่วย แต่ไม่ค่อยมีใครขอบคุณ คำสั้น ๆ อย่าง “เก่งมากแล้วนะ” จึงมีค่ากับคุณมากกว่าที่คุณยอมบอกใคร',
+T:'คุณอาจชินกับการต้องทำอะไรให้คนอื่นถึงจะรู้สึกว่าตัวเองมีค่า พอมีคนอยากอยู่ด้วยเฉย ๆ คุณจึงได้รู้ว่าแค่เป็นตัวเองก็พอแล้ว',
+G:'คุณอาจตอบว่า “อะไรก็ได้” จนคนอื่นเลิกถาม พอมีคนให้ของที่ถูกใจ คุณจึงรู้ว่ายังมีคนคอยสังเกตและใส่ใจคุณอยู่',
+A:'คุณอาจเป็นคนที่ใคร ๆ ก็โทรหาเวลามีปัญหา พอมีคนมาช่วยคุณบ้าง คุณถึงได้พักจริง ๆ โดยไม่ต้องรู้สึกผิด',
+P:'คุณอาจพูดว่า “ไหว” จนติดปาก และไม่ค่อยกล้าบอกใครว่า “เหนื่อย” แค่มีคนเข้ามากอดโดยไม่ถามอะไร คุณก็ไม่ต้องทำเป็นเข้มแข็งแล้ว'}};
+const GIVE={W:'พูดความรู้สึกให้เขาได้ยิน',T:'ให้เวลาและอยู่เป็นเพื่อนเขา',G:'หาของที่เขาชอบมาให้',A:'ลงมือช่วยให้เขาสบายขึ้น',P:'จับมือ กอด หรืออยู่ใกล้ ๆ เขา'};
+const SH={W:'คำพูด',T:'เวลา',G:'ของขวัญ',A:'การดูแล',P:'สัมผัส'};
+const TB={W:'ทุกคำที่เขาเคยบอกคุณ',T:'ทุกชั่วโมงที่เคยอยู่ด้วยกัน',G:'ของทุกชิ้นที่เขาเคยให้',A:'ทุกครั้งที่เขาเคยช่วยคุณ',P:'ทุกกอดที่เคยได้รับ'};
+const E={
+W:{n:'Words of affirmation',first:'Love Note',second:'Whispering',line:'Say it out loud, just because.',
+ feel:'One honest compliment, a thank you or a plain “I love you” can keep you smiling for days.',ask:'“Tell me one thing you like about me today.”',care:'Harsh words in an argument may stay with you longer than the speaker thinks. Tell them this while things are calm.'},
+T:{n:'Quality time',first:'Companion',second:'Twilight',line:'Put the phone down and stay a while.',
+ feel:'They are really with you, body and mind. You don’t need to go far. Talking, or sitting quietly together, is enough.',ask:'“Can we have half an hour tonight? No phones, just us.”',care:'When they are busy, you may feel unimportant. Set a time together instead of waiting for them to be free.'},
+G:{n:'Thoughtful gifts',first:'Keepsake',second:'Ribboned',line:'Just remember what I like.',
+ feel:'A small thing shows you that they thought of you while you were apart. The price doesn’t matter.',ask:'“Bring me something small from your trip. A seashell is fine.”',care:'People may think you want expensive things. Tell them that what you want to see is the thought.'},
+A:{n:'Acts of service',first:'Helping Hand',second:'Kindly',line:'If it’s heavy, give me half.',
+ feel:'Someone makes your day lighter, and you don’t have to ask twice.',ask:'“This week is busy. Could you take care of dinner?”',care:'You may wait for them to notice what needs doing. Some people really don’t see it. Asking for one clear thing is easier.'},
+P:{n:'Physical touch',first:'Embrace',second:'Warmhearted',line:'Hold me a little longer.',
+ feel:'Holding hands, or a hug when you get home, feels better than a long speech.',ask:'“One hug before you leave the house, please.”',care:'You may feel lonely sooner than others when you are apart. People differ in how much touch they enjoy, so always ask first.'}};
+const QE={F:[
+['You remember everyone’s special days. When it is your turn, what would you love most?',{W:'A letter that says how much you matter',T:'A whole day planned for you both, with nothing for you to organise',G:'The thing you mentioned so long ago that you forgot it yourself'}],
+['You looked after everyone all day and have nothing left. What do you want to come home to?',{A:'The housework done, without having to ask',P:'A hug, with no questions',T:'Someone who sits down and listens to the whole story'}],
+['Some days you look in the mirror and don’t like yourself. What helps?',{G:'They bring you the outfit you wanted but didn’t dare to buy',W:'They say, “You are always lovely to me.”',P:'They hug you from behind, like every other day'}],
+['You have done so much for others that you forgot yourself. What do you want from them most?',{T:'A date for two, like when you first met',A:'They take over all your duties for a day so you can really rest',G:'Something for the hobby you used to love'}],
+['You get your dream job, but people around you disagree. How do you want them to stand by you?',{A:'They handle other things so you can take the job',W:'They say, “Go for it. I believe in you.”',T:'They stay up talking it through, with no rush to decide'}],
+['You are crying and don’t know why. What do you want them to do?',{P:'Just hold you until it passes',A:'Take care of what’s left to do, so you have nothing to worry about',W:'Say, “It’s OK to cry. You don’t need a reason.”'}],
+['You have been together a long time. What tells you they still love you the same?',{G:'They bring home things you like whenever they see them',P:'They still hold your hand every time you walk together',T:'They still put the phone down for your little stories'}],
+['You have always looked after the home, but nobody mentions it. How can they show that they see it?',{W:'Thank you, and name the things you did',G:'Give you a gift as a thank you',A:'Take on a share of it as their own job, not just “help” sometimes'}],
+['One night you start to fear that love is fading. What do you need most?',{T:'An honest talk, just the two of you',W:'To hear clearly that they still love you',P:'A long hug until the fear goes away'}],
+['You are really ill but still pretend to smile. How do you want to be looked after?',{P:'They rub your back until you fall asleep',G:'They bring a heat pack and your favourite snacks without being asked',A:'They take you to the doctor and remind you to take your medicine'}],
+['Your partner just did something difficult and succeeded. How do you celebrate?',{W:'Tell them how proud you are',T:'Cancel other plans and go out together',G:'Find a gift they can keep as a memory'}],
+['They have gone quiet but say, “It’s nothing.” What do you usually do?',{A:'Take care of other things so they can rest',P:'Move closer, lean on them or hold their hand',T:'Stay beside them until they are ready to talk'}],
+['You will be apart for months. What would you leave with them?',{G:'Something of yours that you use every day',W:'Letters to open when they miss you',P:'A long, tight hug before you go'}],
+['They tell you nobody ever celebrated their birthday when they were a child. What will you do this year?',{T:'Take the day off to be with them',A:'Bake the cake and set everything up yourself',G:'Find the present they wanted as a child'}],
+['Something they worked on for years falls apart. How do you stand by them?',{A:'Help sort out the problems and start again together',W:'Tell them, “You are still as good as ever.”',T:'Keep them company every evening, even without talking'}],
+['You were wrong, and you know you hurt them. How do you make up?',{P:'Hold their hand, then slowly hug them',A:'Really change, so they can see it',W:'Say sorry and say exactly what you did wrong'}],
+['Some days you suddenly love them even more. What do you find yourself doing?',{G:'Picking up something for them on the way home',P:'Hugging and kissing them more than usual',T:'Asking them to stay a little longer'}],
+['Their parent is ill and they are exhausted. How do you help?',{W:'Keep telling them, “You are doing your best.”',G:'Send food and supplies to the hospital',A:'Take a shift at the bedside so they can sleep'}],
+['On a normal night, how do you say “I love you” most often?',{T:'You lie there and talk about the day',W:'You say “love you” or “thank you”',P:'You fall asleep holding them'}],
+['If you grow old together, what do you want them to remember about your love?',{P:'The hand that always held theirs',G:'The gifts you chose with care every year',A:'The little things you did for them every morning'}]],
+M:[
+['People rarely ask what you want. If someone really asked, what would you say?',{W:'I want to hear that everything I do means something',T:'I want someone with me when I don’t have to be strong',G:'I want something I like, from someone who remembered'}],
+['You are very stressed but tell everyone, “I’m fine.” What do you secretly want them to do?',{A:'Handle things at home so you can rest',P:'Come over and hug you, no words needed',T:'Sit with you until you feel like talking'}],
+['It has been a while since anyone praised you or fussed over you. What would warm your heart most today?',{G:'A gift that is so “you” that they must really know you',W:'They say out of nowhere, “I’m so lucky to have you.”',P:'They come and hug you first'}],
+['You said, “Don’t do anything for my birthday.” What do you secretly hope for?',{T:'They clear the whole day to be with you',A:'They cook the dish you have loved since you were a child',G:'They buy the thing you picked up and put back'}],
+['Your income drops by half and you feel you are not good enough. What helps most?',{A:'They help plan the money and find a way out with you',W:'They say, “I love you, not your salary.”',T:'They still go for a walk with you every evening'}],
+['You cry in front of them for the first time. What do you want them to do?',{P:'Pull you in and let you hide on their shoulder',A:'Handle everything else and keep people away',W:'Say, “It’s OK to cry. You don’t always have to be strong.”'}],
+['You love something that others call silly. What makes you feel loved?',{G:'They surprise you with the piece you have been looking for',P:'They lean against you while you enjoy it',T:'They join in, even though it isn’t their thing'}],
+['You have been the strong one for so long that everyone is used to it. How can they show that they see it?',{W:'Say, “Thank you. I know you’re tired.”',G:'Buy the thing you want but never buy for yourself',A:'Take over some of what you carry'}],
+['You argued and went out to cool down. What do you want to come back to?',{T:'They are waiting, ready to talk it through slowly',W:'They say, “I’m angry, but I still love you.”',P:'They take your hand before the talk starts'}],
+['You are ill but still insist on going to work. What changes your mind?',{P:'They feel your forehead and hold you so you can’t get up',G:'They tempt you to stay in with your favourite treats',A:'They make you soup and take you to the doctor'}],
+['They are about to do something they have always feared. How do you support them?',{W:'Tell them, “You’ve got this.”',T:'Take the day off and go with them',G:'Give them something small to carry for luck'}],
+['They say, “It’s fine,” but you know it isn’t. What do you usually do?',{A:'Find out what’s wrong and help fix it',P:'Pull them into a hug first',T:'Stop everything and wait to listen'}],
+['You miss them a lot but find it hard to say. How does it come out?',{G:'You bring them something that made you think of them',W:'You type, delete, type again, and finally send “I miss you”',P:'You hug them tighter than usual when you meet'}],
+['They once told you about a dream they gave up. What would you like to do?',{T:'Find a free day to do it together',A:'Set up a corner at home so they can start again',G:'Buy them the first piece of equipment'}],
+['You have been so busy with work that you neglected them for months. How do you make it up?',{A:'Do all the housework so they can rest',W:'Say sorry and tell them how much they matter',T:'Give them a whole day off, without touching work'}],
+['You are completely wrong, but you are proud and bad at saying sorry. How do you start?',{P:'Quietly hug them from behind',A:'Quickly fix what you got wrong',W:'Swallow your pride and say, “I’m sorry. That was my fault.”'}],
+['Out of nowhere, you feel how much you love them. What do you find yourself doing?',{G:'Stopping to buy something they like',P:'Putting an arm around them or kissing their head',T:'Taking them for a drive, just the two of you'}],
+['They have just lost someone in their family. How do you stay by their side?',{W:'Tell them, “You can cry. I’m here.”',G:'Frame an old photo for them to keep',A:'Help with the funeral and the errands'}],
+['On a normal morning, how do you say “I love you” most often?',{T:'You get up early to have breakfast together',W:'You say, “Love you. Have a good day.”',P:'A hug or a kiss before you leave'}],
+['If you grow old together, what do you want them to remember about your love?',{P:'The shoulder they could always lean on',G:'Every gift you chose with care',A:'Everything at home that you fixed and looked after'}]]};
+const DEEPE={F:{W:'You may have been told that you overthink, so you stopped asking if they still love you. Wanting to hear it often doesn’t make you needy.',
+T:'You may listen to everyone, but few people stop to listen to you. You don’t need them with you all the time. You want them to be there when they are there.',
+G:'You may always remember what others like, and quietly hope someone remembers yours. A small gift means a lot because it says you were on their mind.',
+A:'You may carry many things that nobody knows about. When someone helps before you ask, you feel that you are not doing it all alone.',
+P:'Some days you are too tired to explain. When someone holds you, you feel safe and can stop being strong.'},
+M:{W:'People may ask you for help more often than they thank you. A few words like “you did well” can mean more than you admit.',
+T:'You may be used to earning your worth by doing things for others. When someone just wants to be with you, you learn that being yourself is enough.',
+G:'You may have said “anything is fine” until people stopped asking. A gift that fits you shows that someone still notices.',
+A:'You may be the one everyone calls when there is a problem. When someone helps you for a change, you can rest without guilt.',
+P:'You may say “I’m fine” out of habit and rarely say “I’m tired.” When someone hugs you without asking, you don’t have to act strong.'}};
+const GIVEE={W:'say what you feel, so they can hear it',T:'give your time and keep them company',G:'bring them things they like',A:'step in and make their life easier',P:'hold their hand, hug them or stay close'};
+const SHE={W:'words',T:'time',G:'gifts',A:'care',P:'touch'};
+const TBE={W:'Every kind thing they ever said to you',T:'Every hour you spent together',G:'Every gift they ever gave you',A:'Every time they helped you',P:'Every hug you ever shared'};
+// Card 2, written in the first person so that it can be sent to a partner
+const C2={th:{
+W:{r:'ฉันอยากได้ยินคำว่ารัก คำชม หรือคำขอบคุณแบบตรง ๆ แค่ประโยคสั้น ๆ ก็ทำให้ฉันยิ้มได้ทั้งวัน',g:'เวลารักใคร ฉันจะพูดออกมา ทั้งคำชม คำขอบคุณ และคำให้กำลังใจ',t:['บอกรักฉันบ้าง ไม่ต้องรอโอกาสพิเศษ','ชมให้ชัดว่าชอบอะไรในตัวฉัน','ถ้าโกรธกัน อย่าเพิ่งพูดแรง ๆ นะ']},
+T:{r:'ฉันอยากได้เวลาที่เราอยู่ด้วยกันจริง ๆ ไม่ต้องไปไหนไกล แค่วางมือถือแล้วคุยกันก็พอ',g:'เวลารักใคร ฉันจะหาเวลาให้ อยู่เป็นเพื่อน และฟังเขาจนจบ',t:['วางมือถือตอนที่เราคุยกัน','นัดวันที่เป็นของเราสองคน','ถ้ายุ่ง บอกฉันหน่อยว่าจะว่างเมื่อไร']},
+G:{r:'ของชิ้นเล็ก ๆ ทำให้ฉันรู้ว่าเธอนึกถึงฉัน และจำได้ว่าฉันชอบอะไร ราคาไม่สำคัญเลย',g:'เวลารักใคร ฉันชอบหาของมาฝาก เพราะเห็นแล้วนึกถึงเขา',t:['จำของที่ฉันเคยพูดถึง','มีของเล็ก ๆ ติดมือมาฝากบ้าง','เขียนการ์ดสั้น ๆ แนบมาด้วย']},
+A:{r:'ฉันรู้สึกว่าถูกรักเวลามีคนมาช่วยแบ่งเบาเรื่องในแต่ละวัน โดยที่ฉันไม่ต้องเอ่ยปาก',g:'เวลารักใคร ฉันจะลงมือทำให้ ทั้งเรื่องเล็ก ๆ และในวันที่เขาไม่ไหว',t:['เห็นอะไรช่วยได้ ก็ช่วยเลย','รับปากแล้วทำให้เสร็จ','ถามฉันว่า “วันนี้ให้ช่วยอะไรดี”']},
+P:{r:'แค่ได้กอดหรือจับมือกัน ฉันก็อุ่นใจแล้ว ไม่ต้องพูดอะไรยาว ๆ ก็ได้',g:'เวลารักใคร ฉันชอบอยู่ใกล้ ๆ จับมือ ซบไหล่ หรือกอดเขาไว้',t:['กอดฉันตอนเจอกันและตอนลากัน','จับมือกันเวลาเดินด้วยกัน','วันที่ฉันเหนื่อย กอดก่อนแล้วค่อยถาม']}},
+en:{
+W:{r:'I love to hear it: “I love you”, a compliment, a simple thank you. One short sentence can make my whole day.',g:'When I love someone, I say it. I praise them, thank them and cheer them on.',t:['Say “I love you” without a special reason','Tell me exactly what you like about me','When we argue, go easy on the words']},
+T:{r:'I want time when we are really together. We don’t need to go far. Put the phone down and talk to me.',g:'When I love someone, I make time, keep them company and listen to the end.',t:['Put your phone away when we talk','Plan a day that is only ours','If you’re busy, tell me when you’ll be free']},
+G:{r:'A small gift tells me that you thought of me and remembered what I like. The price doesn’t matter.',g:'When I love someone, I bring them things that made me think of them.',t:['Remember the things I mention','Bring me something small now and then','Add a short note to it']},
+A:{r:'I feel loved when someone makes my day lighter before I have to ask.',g:'When I love someone, I do things for them: the small jobs, and more on their hard days.',t:['If you see a way to help, just help','When you promise something, finish it','Ask me, “What can I do for you today?”']},
+P:{r:'A hug or a hand to hold makes me feel safe. You don’t need a long speech.',g:'When I love someone, I stay close. I hold their hand, lean on them or hug them.',t:['Hug me when we meet and when we part','Hold my hand when we walk','When I’m tired, hug first and ask later']}}};
+const U={th:{
+ other:'English',title:'ดอกไม้ภาษารัก',h1:['ภาษารักของคุณ','บานเป็นดอกอะไร'],lead:'ตอบ 20 ข้อ แล้วดูดอกไม้ค่อย ๆ บานจากคำตอบของคุณ จบแล้วได้ภาพไว้แชร์ 2 ใบ',
+ name:'ชื่อที่อยากให้ขึ้นบนภาพ',ph:'ชื่อเล่นของคุณ',set:'เลือกชุดคำถาม',F:'ผู้หญิง',M:'ผู้ชาย',go:'เริ่มปลูกดอกไม้',what:'ภาษารักคืออะไร',priv:'เราไม่เก็บชื่อและคำตอบของคุณ',
+ back:'ย้อนกลับ',p1:'ส่วนที่ 1 รักที่คุณอยากได้รับ',p2:'ส่วนที่ 2 รักที่คุณมอบให้คนรัก',ptb:'คำถามตัดสิน',cnt:n=>`ข้อ ${n} จาก 20`,tbq:'คะแนนเสมอกัน! ถ้าเก็บความทรงจำไว้ได้แค่อย่างเดียว คุณจะเลือกอะไร',
+ midh:'ดอกแรกบานแล้ว',midp:'นี่คือรักที่คุณอยากได้รับ ต่อไปลองนึกถึงเวลาที่คุณรักใครสักคน เกสรจากดอกนี้จะปลูกเป็นดอกที่สอง',midb:'ปลูกดอกที่สอง',
+ ab1:'ภาษารักคือวิธีที่แต่ละคนแสดงความรัก และวิธีที่เรารู้สึกว่าตัวเองถูกรัก บางคู่รักกันมากแต่ยังน้อยใจกันอยู่บ่อย ๆ เพราะต่างคนต่างแสดงออกคนละแบบ',ab2:'Gary Chapman เสนอแนวคิดนี้ในหนังสือ The 5 Love Languages (1992) และแบ่งไว้ 5 แบบ',
+ d:{W:'คำชม คำขอบคุณ คำให้กำลังใจ และคำว่ารักที่พูดออกมาตรง ๆ',T:'อยู่ด้วยกันจริง ๆ ฟังกัน และทำอะไรด้วยกัน โดยไม่มีอะไรมาแย่งความสนใจ',G:'ของที่บอกว่า “เห็นแล้วนึกถึงเธอ” ไม่จำเป็นต้องแพง',A:'ช่วยแบ่งเบา ดูแล และลงมือทำให้ชีวิตอีกฝ่ายสบายขึ้น',P:'กอด จับมือ ซบไหล่ หรือแค่ได้อยู่ใกล้ ๆ กัน'},
+ why:'ทำไมมีดอกไม้สองดอก',whyp:'แบบที่เราอยากได้รับ กับแบบที่เราใช้บอกรัก อาจเป็นคนละแบบกัน ดอกใหญ่คือรักที่คุณอยากได้รับ ดอกเล็กคือรักที่คุณมอบให้คนรัก พอเห็นทั้งสองดอก จะคุยกันง่ายขึ้น',
+ res:'งานวิจัยว่าอย่างไร',resp:'ยังไม่มีหลักฐานหนักแน่นว่าคนเรามีภาษารักหลักเพียงภาษาเดียว นักวิจัยเปรียบความรักเหมือนอาหารที่ต้องได้ครบหลายหมู่ ใช้ผลนี้เป็นเรื่องชวนคุยกัน ไม่ใช่เครื่องตัดสินใคร',src:'อ่านบทความของ Impett, Park และ Muise (2024)',up:'เริ่มทำแบบทดสอบ',
+ mine:'ภาษารักของฉัน',of:n=>`ภาษารักของ${n}`,want:x=>`อยากให้รักด้วย${x}`,tell:x=>`บอกรักด้วย${x}`,and:'และ',
+ main:(n,a,b,g)=>`${n||'คุณ'}อยากได้รับ “${a}” มากที่สุด รองลงมาคือ “${b}” ส่วนเวลารักใคร มักแสดงออกด้วย ${g}`,q:x=>`“${x}”`,
+ post:'โพสต์ 4:5',story:'สตอรี่ 9:16',save2:'บันทึกทั้ง 2 ภาพ',save:'บันทึกภาพนี้',copy:'คัดลอกแคปชัน',replay:'ดูดอกไม้บานอีกครั้ง',hint:'ถ้าใช้มือถือ แตะค้างที่ภาพเพื่อบันทึกหรือแชร์ได้เลย',c1:'ใบที่ 1 ดอกไม้ของคุณ',c2:'ใบที่ 2 ความหมายของดอกไม้',
+ wait:'กำลังวาดภาพ ลองกดอีกครั้ง',saved:'ส่งภาพให้แล้ว ถ้าไม่เห็นไฟล์ แตะค้างที่ภาพเพื่อบันทึก',nosave:'ยังไม่ได้บันทึก แตะค้างหรือคลิกขวาที่ภาพเพื่อบันทึกได้',copied:'คัดลอกแคปชันแล้ว',
+ s:['คุณรู้สึกว่าได้รับความรักเมื่อ','เรื่องที่คุณอาจไม่เคยบอกใคร','เวลาคุณรักใครสักคน','ลองบอกคนรักดูว่า','เรื่องที่อยากให้ระวัง','คืนนี้ลองถามกันดู'],
+ you:x=>`คุณมักจะ${x}`,same:' ซึ่งเป็นแบบเดียวกับที่คุณอยากได้รับ แต่บางคนอาจรักคุณในแบบอื่น โดยที่คุณไม่ทันสังเกตก็ได้',diff:x=>` แต่ลึก ๆ แล้วคุณอยากให้เขารักคุณด้วย${x}มากกว่า เขาอาจเข้าใจผิดว่าคุณชอบแบบเดียวกับที่คุณทำให้เขา ลองบอกเขาตรง ๆ ดูนะ`,
+ qs:'“มีเรื่องไหนที่เธอทำให้เรา แล้วเราไม่ทันสังเกตไหม”',qd:'“เราทำแบบไหนแล้วเธอรู้สึกว่าเรารักเธอที่สุด”',
+ bh:'คะแนนทั้งสองดอก',bp:'เส้นหนากับเลขตัวใหญ่คือรักที่อยากได้รับ เส้นบางกับเลขตัวเล็กคือรักที่มอบให้',t1:'ภาษาอันดับ 1 คะแนนเท่ากัน จึงใช้คำถามตัดสินเลือกภาษาหลัก ',t2:'ภาษารองมีคะแนนเท่ากัน จึงใช้ภาษาที่คุณเลือกหลังสุด ',
+ again:'เล่นอีกครั้ง',foot:'แบบทดสอบนี้ทำขึ้นเพื่อความสนุกและชวนให้คุยกัน ไม่ใช่แบบประเมินทางจิตวิทยา คำถามทั้งหมดเขียนขึ้นใหม่ ชุดผู้หญิงกับชุดผู้ชายใช้สถานการณ์ต่างกัน แต่คิดคะแนนแบบเดียวกัน ภาษาที่ได้ 0% ไม่ได้แปลว่าคุณไม่ต้องการมัน',
+ r2:'รักที่ฉันอยากได้รับ',g2:'รักที่ฉันมอบให้',tip:'อยากให้ฉันรู้สึกว่าถูกรัก ลองแบบนี้',cap:(w,f,a,b)=>`${w}คือ “${f}”\nอยากให้รักด้วย${a} และบอกรักด้วย${b}\nแล้วของคุณล่ะ เป็นดอกอะไร`,tag:'#ดอกไม้ภาษารัก'},
+en:{
+ other:'ไทย',title:'Love language flower',h1:['Which flower','is your love language?'],lead:'Answer 20 questions and watch your flower open with every answer. You get 2 cards to save and share.',
+ name:'Name on your cards',ph:'Your nickname',set:'Choose your question set',F:'Women',M:'Men',go:'Plant my flower',what:'What is a love language?',priv:'We don’t store your name or answers.',
+ back:'Back',p1:'Part 1: the love you want to receive',p2:'Part 2: the love you give your partner',ptb:'Tie-breaker',cnt:n=>`Question ${n} of 20`,tbq:'It’s a tie! If you could keep only one kind of memory, which would it be?',
+ midh:'Your first flower is open',midp:'This is the love you want to receive. Now think about the times when you love someone. Pollen from this flower will grow the second one.',midb:'Plant the second flower',
+ ab1:'A love language is the way a person shows love, and the way they feel loved. Some couples love each other a lot and still feel hurt, because each one shows it differently.',ab2:'Gary Chapman introduced the idea in his book The 5 Love Languages (1992) and described five of them.',
+ d:{W:'Compliments, thanks, encouragement and a plain “I love you”.',T:'Really being together: listening and doing things side by side, with nothing else competing for attention.',G:'Something that says “I saw this and thought of you”. It doesn’t have to be expensive.',A:'Helping, taking care of things and making the other person’s life easier.',P:'Hugs, holding hands, a shoulder to lean on, or just being close.'},
+ why:'Why are there two flowers?',whyp:'The way you want to be loved and the way you show love may be different. The big flower is the love you want to receive. The small one is the love you give. Seeing both makes it easier to talk.',
+ res:'What does the research say?',resp:'There is no strong evidence that each person has only one main love language. Researchers compare love to a balanced diet, where people need several things. Use your result to start a talk, not to judge anyone.',src:'Read the paper by Impett, Park and Muise (2024)',up:'Start the quiz',
+ mine:'My love language',of:n=>`${n}’s love language`,want:x=>`Love me with ${x}`,tell:x=>`I show love with ${x}`,and:' and ',
+ main:(n,a,b,g)=>`${n?n+' wants':'You want'} “${a}” most, then “${b}”. ${n?n+' shows':'You show'} love mostly through ${g}.`,q:x=>`“${x}”`,
+ post:'Post 4:5',story:'Story 9:16',save2:'Save both cards',save:'Save this card',copy:'Copy caption',replay:'Watch it bloom again',hint:'On a phone, press and hold a card to save or share it.',c1:'Card 1: your flower',c2:'Card 2: what it means',
+ wait:'Still drawing. Please try again.',saved:'Your cards are on the way. If you don’t see them, press and hold a card to save it.',nosave:'Not saved yet. Press and hold, or right-click, a card to save it.',copied:'Caption copied',
+ s:['You feel loved when','What you may never have told anyone','When you love someone','Try telling your partner','Something to watch for','Ask each other tonight'],
+ you:x=>`You usually ${x}.`,same:' This is also what you want to receive. Someone may love you in another way that you haven’t noticed.',diff:x=>` Deep down, you would rather be loved with ${x}. They may think you like the same thing you do for them, so tell them directly.`,
+ qs:'“Is there something you do for me that I haven’t noticed?”',qd:'“What do I do that makes you feel most loved?”',
+ bh:'Scores for both flowers',bp:'The thick bar and large number show the love you want. The thin bar and small number show the love you give.',t1:'Your top language was a tie, so the tie-breaker decided it. ',t2:'Your second language was a tie, so we used the one you chose last. ',
+ again:'Play again',foot:'This quiz is for fun and conversation. It is not a psychological test. All questions are original. The women’s and men’s sets use different situations but the same scoring. A score of 0% does not mean that you don’t want that kind of love.',
+ r2:'The love I want',g2:'The love I give',tip:'To make me feel loved, try this',cap:(w,f,a,b)=>`${w}: ${f}\nLove me with ${a}. I show love with ${b}.\nWhich flower are you?`,tag:'#LoveLanguageFlower'}};
+const PU={th:{pair:'คู่ดอกไม้',pd:'ชวนอีกคนมาตอบคำถามชุดเดียวกัน แล้วดูว่ารักที่คุณให้ ตรงกับรักที่เขาอยากได้ไหม ใช้ได้ทั้งแฟน เพื่อน และคนในครอบครัว',inv:'ส่งลิงก์ชวน',ent:'ใส่คะแนนจากการ์ด',pp:'ลิงก์มีชื่อและคะแนนรวมของคุณ แต่ไม่มีคำตอบรายข้อ ใครมีลิงก์ก็ดูคะแนนรวมได้',
+ invt:n=>`${n||'เรา'}ชวนมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วดูว่ารักที่เราให้ตรงกับที่อีกคนอยากได้ไหม`,sent:'คัดลอกลิงก์แล้ว วางในแชตได้เลย',
+ invited:n=>`${n||'มีคน'}ชวนคุณมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วจะได้ภาพดอกไม้ของคุณและภาพคู่`,last:n=>n?`ใช้ผลล่าสุดของ${n}`:'ใช้ผลล่าสุด',self:'นี่คือลิงก์ของคุณเอง ส่งให้อีกคนได้เลย',bad:'ลิงก์นี้ไม่ครบ ลองขอให้อีกคนส่งใหม่ หรือเล่นคนเดียวก่อนก็ได้',
+ see:n=>`ดูคู่ดอกไม้กับ${n}`,ph2:(a,b)=>`คู่ดอกไม้ของ${a}และ${b}`,pm:'จุดที่ตรงกันพอดี',pg:'จุดที่อาจพลาดกัน',pt:'อาทิตย์นี้ลองทำดู',ps:'บันทึกภาพคู่',pb:n=>`ส่งผลของฉันให้${n}`,px:'เปลี่ยนอีกคน',pr:'ดูดอกไม้คู่บานอีกครั้ง',L:'ดอกซ้าย',R:'ดอกขวา',
+ gives:n=>`${n}ให้`,wants:n=>`${n}อยากได้`,wn:k=>`อยากได้${SH[k]}`,
+ v:{W:'บอกความรู้สึก',T:'ให้เวลา',G:'ให้ของขวัญ',A:'ช่วยดูแล',P:'กอดและอยู่ใกล้ ๆ'},
+ meet:(x,y,k,top)=>`${x}ชอบ${PU.th.v[k]} ตรงกับที่${y}อยากได้${top?'ที่สุด':''}`,none:(x,y)=>`สิ่งที่${x}ให้ ยังไม่ใช่สิ่งที่${y}เลือก ลองถามกันดู`,miss:(x,y,k)=>`เวลา${x}${PU.th.v[k]} นั่นคือการบอกรัก ${y}อาจไม่ทันสังเกต`,ok:(x,y)=>`${y}น่าจะรู้สึกได้ไม่ยากว่า${x}รัก`,
+ t:{W:n=>`บอก${n}หนึ่งอย่างที่ชอบในตัวเขา`,T:n=>`ชวน${n}คุยกันครึ่งชั่วโมง ไม่เล่นมือถือ`,G:n=>`หาของเล็ก ๆ ที่${n}เคยพูดถึงมาฝาก`,A:n=>`ช่วย${n}ทำเรื่องที่ค้างอยู่หนึ่งเรื่อง`,P:n=>`ถาม${n}ว่าอยากได้กอดไหม แล้วกอดนาน ๆ`},
+ eh:{me:'ใส่คะแนนของคุณ',peer:'ใส่คะแนนของอีกคน'},ep:'ดูตัวเลขจากการ์ดใบที่ 2 แต่ละช่องต้องรวมได้ 100%',en:'ชื่อ',ew:'อยากได้รับ',eg:'มอบให้',eo:'ดูผล',ec:'ยกเลิก',ee:'แต่ละช่องต้องรวมได้ 100%',sum:'รวม'},
+en:{pair:'Couple mode',pd:'Invite someone to answer the same quiz. Then see if the love you give is the love they want. It works for partners, friends and family.',inv:'Send an invite link',ent:'Enter scores from a card',pp:'The link holds your name and total scores, but not your single answers. Anyone with the link can see the totals.',
+ invt:n=>`${n||'I'} invited you to grow a flower together. Answer 20 questions and see if the love we give is the love we each want.`,sent:'Link copied. Paste it into your chat.',
+ invited:n=>`${n||'Someone'} invited you to grow a flower together. Answer 20 questions to get your own cards and one shared card.`,last:n=>n?`Use ${n}’s last result`:'Use my last result',self:'This is your own link. Send it to the other person.',bad:'This link is not complete. Ask for a new one, or play on your own first.',
+ see:n=>`See your flowers with ${n}`,ph2:(a,b)=>`${a} and ${b}, in one garden`,pm:'Where you meet',pg:'Easy to miss',pt:'Try this week',ps:'Save the shared card',pb:n=>`Send my result to ${n}`,px:'Change the other person',pr:'Watch them bloom again',L:'Left flower',R:'Right flower',
+ gives:n=>`${n} gives`,wants:n=>`${n} wants`,wn:k=>`wants ${SHE[k]}`,
+ meet:(x,y,k,top)=>`${x} shows love with ${SHE[k]}. ${y} wants ${k==='G'||k==='W'?'them':'it'}${top?' most':' too'}.`,none:(x,y)=>`What ${x} gives is not yet what ${y} chose. Ask each other about it.`,miss:(x,y,k)=>`${x} says “I love you” with ${SHE[k]}. ${y} may not notice.`,ok:(x,y)=>`${y} can easily feel the love that ${x} gives.`,
+ t:{W:n=>`tell ${n} one thing you like about them`,T:n=>`give ${n} half an hour with no phones`,G:n=>`bring ${n} a small thing they once mentioned`,A:n=>`help ${n} finish one waiting task`,P:n=>`ask if ${n} wants a hug, then make it long`},
+ eh:{me:'Enter your scores',peer:'Enter the other person’s scores'},ep:'Copy the numbers from card 2. Each column must add up to 100%.',en:'Name',ew:'Wants',eg:'Gives',eo:'Show result',ec:'Cancel',ee:'Each column must add up to 100%.',sum:'Total'}};
+for(const l in PU)Object.assign(U[l],PU[l]);
+U.th.priv='ชื่อและคำตอบอยู่ในเครื่องของคุณ ไม่ส่งมาที่เรา';U.en.priv='Your name and answers stay on your device.';
+U.th.mon='เปิดภาพเคลื่อนไหว';U.th.moff='หยุดภาพเคลื่อนไหว';U.en.mon='Play motion';U.en.moff='Pause motion';
+
+let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post',peer:null,me:null}, dl=null, blobs=[];
+// Each language has its own address on sommon.cloud
+const HOME={th:'/lovelangquizthai/',en:'/lovelangquiz/'},site=/(^|\.)sommon\.cloud$/.test(location.hostname),page=()=>'https://sommon.cloud'+HOME[S.lang];
+const en=()=>S.lang==='en', u=()=>U[S.lang], tx=(k,f)=>(en()?E:L)[k][f], sh=k=>(en()?SHE:SH)[k];
+
+const got=()=>S.ans.slice(0,10),gave=()=>S.ans.slice(10,20);
+const tally=a=>{const s={W:0,T:0,G:0,A:0,P:0};a.forEach(k=>s[k]++);return s};
+const rank=(s,tb,a)=>Object.keys(s).sort((x,y)=>s[y]-s[x]||(y===tb)-(x===tb)||a.lastIndexOf(y)-a.lastIndexOf(x));
+const join=a=>en()&&a.length>2?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.length>2?a.slice(0,-1).join(' ')+' '+u().and+a.at(-1):a.join(u().and);
+const rng=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.codePointAt(0),16777619);
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>1-(1-clamp(t))**3, seg=(p,a,b)=>ease((p-a)/(b-a));
+const back=t=>{t=clamp(t);const c=1.4;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), rgb=a=>`rgb(${a.map(Math.round)})`;
+
+/* ---------- petals ---------- */
+const COUNT={W:8,T:12,G:7,A:10,P:6}, WIDE={W:.6,T:.2,G:.56,A:.34,P:.92};
+function outline(c,k,l,w){c.beginPath();c.moveTo(0,0);
+  if(k==='W'){c.bezierCurveTo(-w*.35,-l*.3,-w*.72,-l*.5,-w*.5,-l*.8);c.bezierCurveTo(-w*.36,-l*1.05,w*.36,-l*1.05,w*.5,-l*.8);c.bezierCurveTo(w*.72,-l*.5,w*.35,-l*.3,0,0)}
+  else if(k==='T'){c.bezierCurveTo(-w*.9,-l*.4,-w*.5,-l*.75,0,-l*.86);c.bezierCurveTo(w*.5,-l*.75,w*.9,-l*.4,0,0)}
+  else if(k==='G'){c.bezierCurveTo(-w*.2,-l*.3,-w*1.05,-l*.75,-w*.28,-l*.97);c.quadraticCurveTo(0,-l*1.04,w*.28,-l*.97);c.bezierCurveTo(w*1.05,-l*.75,w*.2,-l*.3,0,0)}
+  else if(k==='A'){c.bezierCurveTo(-w*.95,-l*.3,-w*.6,-l*.75,0,-l);c.bezierCurveTo(w*.6,-l*.75,w*.95,-l*.3,0,0)}
+  else{c.bezierCurveTo(-w*.25,-l*.3,-w*.75,-l*.55,-w*.5,-l*.86);c.bezierCurveTo(-w*.36,-l*1.04,-w*.08,-l*1.02,0,-l*.87);c.bezierCurveTo(w*.08,-l*1.02,w*.36,-l*1.04,w*.5,-l*.86);c.bezierCurveTo(w*.75,-l*.55,w*.25,-l*.3,0,0)}
+  c.closePath()}
+function petal(c,k,l,i=0){const o=L[k],w=l*WIDE[k];c.save();
+  const g=c.createLinearGradient(0,0,0,-l);g.addColorStop(.15,o.d);g.addColorStop(.75,o.c);
+  outline(c,k,l,w);c.fillStyle=g;c.fill();
+  c.save();c.clip();c.globalAlpha=.28;c.fillStyle=o.d;c.fillRect(0,-l*1.1,w*2,l*1.2);c.restore();
+  c.lineCap='round';c.strokeStyle=o.d;c.lineWidth=Math.max(1,l*.011);outline(c,k,l,w);c.globalAlpha=.75;c.stroke();c.globalAlpha=1;
+  if(k==='W'){c.strokeStyle=o.d;c.lineWidth=l*.018;for(let j=0;j<3;j++){const y=-l*(.88-j*.1),a=w*(.24-j*.05);c.beginPath();c.moveTo(-a,y);c.quadraticCurveTo(-a/2,y-l*.04,0,y);c.quadraticCurveTo(a/2,y+l*.04,a,y);c.stroke()}}
+  if(k==='T'){const r=l*.085,y=-l*.9;c.fillStyle=o.d;c.beginPath();c.arc(0,y,r,0,TAU);c.fill();
+    c.save();c.beginPath();c.arc(0,y,r*.84,0,TAU);c.clip();c.fillStyle='#fff3cf';c.fillRect(-r,y-r,2*r,2*r);c.fillStyle=o.d;c.beginPath();c.arc((i%12-6)*r*.34,y,r*.88,0,TAU);if(i%12)c.fill();c.restore()}
+  if(k==='G'){c.save();c.translate(0,-l*.18);c.scale(.52,.66);outline(c,k,l,w);c.restore();c.fillStyle=o.d;c.fill();
+    c.strokeStyle='#ffd9e8';c.lineWidth=l*.018;c.beginPath();c.moveTo(-w*.42,-l*.62);c.quadraticCurveTo(-w*.42,-l*.86,-w*.18,-l*.92);c.stroke()}
+  if(k==='A'){c.strokeStyle='#c8f0a6';c.lineWidth=l*.013;c.beginPath();c.moveTo(0,-l*.1);c.lineTo(0,-l*.92);for(let j=0;j<5;j++){const y=-l*(.28+j*.13),a=w*(.4-j*.06);c.moveTo(-a,y-l*.09);c.lineTo(0,y);c.lineTo(a,y-l*.09)}c.stroke()}
+  if(k==='P'){c.strokeStyle='#ffb3a0';c.lineWidth=l*.022;c.beginPath();c.moveTo(-w*.4,-l*.62);c.quadraticCurveTo(-w*.42,-l*.85,-w*.24,-l*.9);c.stroke()}
+  c.restore()}
+
+// Moving pictures draw petals from small ready-made pictures, which keeps phones fast
+const store={};let fast=false;
+function leaf(c,k,l,i=0){if(!fast)return petal(c,k,l,i);
+  const j=k==='T'?i%12:0,id=k+j,z=280;let s=store[id];if(!s){s=store[id]=document.createElement('canvas');s.width=z*1.5;s.height=z*1.2;const g=s.getContext('2d');g.translate(z*.75,z*1.1);petal(g,k,z,j)}
+  const f=l/z;c.drawImage(s,-z*.75*f,-z*1.1*f,z*1.5*f,z*1.2*f)}
+// Ring sizes: the outer ring is the language chosen most
+function radii(a,tb){const s=tally(a),o=rank(s,tb,a).filter(k=>s[k]),r={};let last=1/.8;o.forEach(k=>{last=r[k]=Math.min(last*.8,.3+.7*s[k]/s[o[0]])});return r}
+// rad: ring sizes, dots: colours in the centre, open: 0 bud to 1 open, t: seconds for the breeze
+function bloom(c,x,y,R,rad,dots,seed,open=1,t=null,nd=dots.length){const r=rng(seed+'b'),o=Object.keys(rad).filter(k=>rad[k]>.02).sort((a,b)=>rad[b]-rad[a]);
+  c.save();c.translate(x,y);if(t!==null)c.rotate(Math.sin(t*.7)*.035);
+  if(!o.length){c.fillStyle=L.A.d;c.beginPath();c.ellipse(0,0,R*.17,R*.26,0,0,TAU);c.fill();c.fillStyle=L.P.c;c.beginPath();c.moveTo(-R*.1,-R*.12);c.quadraticCurveTo(0,-R*.46,R*.1,-R*.12);c.fill();c.restore();return}
+  let last=1;
+  KS.forEach(k=>{if(!rad[k]||rad[k]<=.02){r()}});
+  o.forEach((k,ri)=>{const n=COUNT[k],q=open>=1?1:clamp(open*(1+.22*(o.length-1))-.22*(o.length-1-ri)),e=back(q),l=R*rad[k]*lerp(.35,1,e);last=rad[k];if(q<=0)return;
+    const w=rng(seed+k),off=w()*TAU/n;
+    for(let i=0;i<n;i++){let a=off+i*TAU/n+(w()-.5)*.09;if(a>Math.PI)a-=TAU;const m=.96+w()*.06,b=t===null?0:Math.sin(t*1.3+i*1.7+ri)*.018;
+      c.save();c.rotate(a*lerp(.12,1,ease(q))+b);leaf(c,k,l*m*(t===null?1:1+Math.sin(t*1.1+i*.9)*.012),i);c.restore()}});
+  const cr=Math.min(.17,Math.max(last,.2)*.5)*R*seg(open,.25,.8);
+  if(cr>0){c.fillStyle='#3a0f1d';c.beginPath();c.arc(0,0,cr,0,TAU);c.fill();
+  dots.forEach((k,i)=>{const z=back(nd-i);if(nd<=i)return;const a=i*2.39996-1.57,d=cr*.8*Math.sqrt((i+.35)/10);c.fillStyle=L[k].c;c.strokeStyle='#fff3cf';c.lineWidth=cr*.03;c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,Math.max(0,cr*.17*z),0,TAU);c.fill();c.stroke()})}
+  c.restore()}
+function stem(c,x,y,x2,y2,w,r,g=1){const b=(r()-.5)*w*12,tw=[r(),r()];c.strokeStyle=L.A.d;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+b,y+(y2-y)*.4,x2-b,y+(y2-y)*.7,x2,y2);c.stroke();
+  [[.56,-1],[.72,1]].forEach(([t,s],i)=>{const v=1-t,px=v*v*v*x+3*v*v*t*(x+b)+3*v*t*t*(x2-b)+t*t*t*x2,h=y2-y,py=v*v*v*y+3*v*v*t*(y+h*.4)+3*v*t*t*(y+h*.7)+t*t*t*y2;c.save();c.translate(px,py);c.rotate(s*(1+tw[i]*.25));if(g>.05)leaf(c,'A',w*9*g);c.restore()})}
+function ridge(c,W,H,y,f,a,p){c.fillStyle=f;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+12;x+=12)c.lineTo(x,y+Math.sin(x/W*4.6+p)*a*.6+Math.sin(x/W*9+p*2)*a*.2);c.lineTo(W+12,H);c.fill()}
+// The scene behind the flower comes from the second language; q runs 0 to 1
+function backdrop(c,k,W,top,y,o,r,q){c.save();c.lineCap='round';
+  if(k==='W')for(let i=0;i<7;i++){const side=i%2,x0=side?W-60-r()*170:60+r()*170,by=top+(y-top)*(i/7)+r()*40,s=22+r()*16,e=seg(q,i*.06,.55+i*.06),x=x0+(side?1:-1)*(1-e)*420,f=q<1?Math.cos(q*34+i):1;c.save();c.translate(x,by-(1-e)*60);c.scale(side?-1:1,1);c.fillStyle=o.ink;c.beginPath();c.moveTo(-s*1.5,-s*.2);c.quadraticCurveTo(-s*.3,-s*.1,s*.7,-s*.25);c.lineTo(s*1.25,0);c.lineTo(s*.7,s*.2);c.quadraticCurveTo(-s*.2,s*.6,-s*1.5,-s*.2);c.fill();c.beginPath();c.moveTo(-s*.3,0);c.quadraticCurveTo(-s*.7,-s*f,-s*.1,-s*1.5*f);c.quadraticCurveTo(s*.1,-s*.6*f,s*.4,0);c.fill();c.restore()}
+  if(k==='T')[-2.1,-1.4,-.8,-.35,.35,.8,1.4,2.1].forEach((f,i)=>{const e=i>3,v=(e?7-i:i)/3,x=W/2+(e?1:-1)*(W*.455+Math.sin(v*Math.PI)*14-v*36),my=y-30-v*(y-top-40),z=seg(q,v*.45,v*.45+.5);if(z<=0)return;c.save();c.beginPath();c.arc(x,my,30,0,TAU);c.clip();c.fillStyle=CREAM;c.fillRect(x-30,my-30,60,60);c.fillStyle=o.bg;c.beginPath();c.arc(x+f*30*z,my,30,0,TAU);c.fill();c.restore()});
+  if(k==='G')for(let i=0;i<26;i++){const x=r()*W,by=top+r()*(y-top),s=16+r()*20,a=r()*TAU,e=seg(q,i*.015,.6+i*.015);c.save();c.translate(x+Math.sin((1-e)*9+i)*30*(1-e),by-(1-e)*(by+80));c.rotate(a+(1-e)*5);c.strokeStyle=[o.ink,L.G.c,o.sun,L.W.c][i%4];c.lineWidth=7;c.beginPath();c.moveTo(-s,0);c.bezierCurveTo(-s*.5,-s,0,s,s*.4,0);c.quadraticCurveTo(s*.7,-s*.7,s*1.1,0);c.stroke();c.restore()}
+  if(k==='A')[[.07,1],[.2,.76]].forEach(([p,s],i)=>{const x=W*p,w=92*s,h=96*s,b=y+62+(1-seg(q,0,.45))*260;c.fillStyle=o.near;c.fillRect(x-w/2,b-h,w,h+60);c.fillStyle=o.sun;c.beginPath();c.moveTo(x-w*.66,b-h);c.lineTo(x,b-h-58*s);c.lineTo(x+w*.66,b-h);c.fill();c.fillStyle='#ffe9a3';[0,1].forEach(j=>{if(q>.5+i*.2+j*.12)c.fillRect(x+(j?.08:-.28)*w,b-h*.72,w*.22,h*.3)})});
+  if(k==='P'){const x=W*.1,b=y+110,z=seg(q,0,.6);[-1,1].forEach(s=>{c.save();c.translate(x,b);c.scale(z,z);c.strokeStyle=L.A.d;c.lineWidth=9;c.beginPath();c.moveTo(-s*26,0);c.bezierCurveTo(s*60,-70,-s*50,-130,s*30,-205);c.stroke();c.translate(s*30,-200);c.rotate(s*lerp(1.1,.35,seg(q,.5,1)));leaf(c,'P',78);c.restore()})}
+  c.restore()}
+
+/* ---------- cards ---------- */
+const F=(z,f)=>f?`400 ${z}px Chonburi,Anuphan,serif`:`600 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;
+function fit(c,t,x,y,z,max,f){do c.font=F(z,f);while(c.measureText(t).width>max&&(z-=2)>18);c.fillText(t,x,y)}
+const cut=(()=>{let m={};return t=>{const l=S.lang;try{m[l]??=new Intl.Segmenter(l,{granularity:'word'});return[...m[l].segment(t)].map(s=>s.segment)}catch{return t.split(/(?<= )/)}}})();
+// Wraps text at words; Thai has no spaces, so the browser finds them
+function para(c,t,x,y,z,max,lh=1.5,rows=9){let lines;do{c.font=`500 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;lines=[''];for(const w of cut(t)){const i=lines.length-1;if(lines[i]&&!/^[\sๆ”’,.!?:)]+$/.test(w)&&c.measureText(lines[i]+w).width>max)lines.push(w.trimStart());else lines[i]+=w}}while(lines.length>rows&&(z-=2)>20);
+  lines.forEach((l,i)=>c.fillText(l.trim(),x,y+i*z*lh));return y+(lines.length-1)*z*lh}
+const latin=()=>/[\x21-\x7e]$/.test(S.name), who=()=>S.name?u().of(en()?S.name:(/^[\x21-\x7e]/.test(S.name)?' ':'')+S.name):u().mine;
+const flower=o=>en()?`The ${E[o[1]].second} ${E[o[0]].first}`:'ดอก'+L[o[0]].first+L[o[1]].second;
+const ring=(s,o)=>{const q={};let last=1.25;o.filter(k=>s[k]).forEach(k=>{last=q[k]=Math.min(last*.8,.3+.7*s[k]/s[o[0]])});return q};
+// the seed holds the totals only, and dots are mixed, so an image never shows single answers
+const make=(name,s,v,o,g,a,b)=>{const seed=name+KS.map(k=>s[k]+'.'+v[k]).join(),mix=(x,z)=>{const r=rng(seed+z);return x.slice().sort().map(k=>[r(),k]).sort((m,n)=>m[0]-n[0]).map(m=>m[1])};
+  return{s,v,o,g,gt:g.filter(k=>v[k]===v[g[0]]),seed,da:mix(a,'x'),db:mix(b,'y'),ra:ring(s,o),rb:ring(v,g)}};
+const facts=()=>{if(S.me)return open1(S.me);const a=got(),b=gave(),s=tally(a),v=tally(b);return make(S.name,s,v,rank(s,S.tb,a),rank(v,null,b),a,b)};
+function score(c,W,y,o,s,ink,q=1,z=1){c.textAlign='left';o.forEach((k,i)=>{const x=W/2+(i-2)*196;c.save();c.translate(x-60,y+26);leaf(c,k,(k==='P'?50:62)*z,3);c.restore();c.fillStyle=ink;c.font=F(38);c.fillText(Math.round(s[k]*10*q)+'%',x-22,y+4);c.font=F(23);const n=sh(k);c.fillText(en()?n[0].toUpperCase()+n.slice(1):n,x-22,y+36)})}
+function card1(c,story,p=99){const f=facts(),{o,s}=f,W=1080,H=story?1920:1350,X=W*.45,m=L[o[0]],r=rng(f.seed),t=story?230:0,hy=story?1310:930,cy=story?915:640,R=story?340:282,T=p<90?p:null;
+  c.fillStyle=m.bg;c.fillRect(0,0,W,H);
+  const sx=X+(r()-.5)*180,e=seg(p,0,1.1);c.fillStyle=m.sun;c.beginPath();c.arc(sx,lerp(hy+R*1.3,cy-20,e),R*1.12,0,TAU);c.fill();
+  const b=o[1],q=clamp((p-1.7)/2),low=b==='A'||b==='P',p1=r()*TAU,p2=r()*TAU,rb=rng(f.seed+'s');
+  if(!low)backdrop(c,b,W,t+(b==='W'?335:290),hy-30,m,rb,q);
+  const up=(1-seg(p,0,.8))*260;ridge(c,W,H,hy+up,m.far,70,p1);ridge(c,W,H,hy+120+up*.6,m.near,46,p2);
+  if(low)backdrop(c,b,W,t,hy,m,rb,q);
+  const g=seg(p,.5,1.5),g2=seg(p,2,2.8),x2=X+(r()-.5)*120,s1=rng(f.seed+'1'),s2=rng(f.seed+'2'),yy=hy+190,h1=lerp(yy+60,cy,g),h2=lerp(yy+60,hy-25,g2);
+  if(g2>0)stem(c,W*.845,h2,W*.74,yy,11,s2,g2);if(g>0)stem(c,X,h1,x2,yy,20,s1,g);
+  c.fillStyle=m.near;c.fillRect(0,hy+185,W,H);
+  if(g2>0)bloom(c,W*.845,h2,(story?125:112),f.rb,f.db,f.seed+'g',clamp((p-2.3)/1.2),T);
+  if(g>0)bloom(c,X,h1,R,f.ra,f.da,f.seed,clamp((p-1.1)/1.7),T);
+  c.globalAlpha=seg(p,2.7,3.5);c.textAlign='center';c.fillStyle=m.ink;fit(c,who(),W/2,t+92,42,920);fit(c,flower(o),W/2,t+198,94,960,1);
+  fit(c,u().want(sh(o[0]))+(en()?'. ':'  ')+u().tell(join(f.gt.map(sh)))+(en()?'.':''),W/2,t+262,36,960);
+  const by=hy+(story?245:235);c.fillStyle=CREAM;fit(c,tx(o[0],'line'),W/2,by,46,960,1);score(c,W,by+(story?120:98),o,s,CREAM,seg(p,3,3.9));c.globalAlpha=1}
+function card2(c,story){const f=facts(),{o,g,s,v}=f,W=1080,H=story?1920:1350,A=L[o[0]],B=L[g[0]],D=C2[S.lang],top=story?200:0,h1=top+(story?570:478),h2=h1+(story?570:462);
+  const same=o[0]===g[0],Bb=same?A.far:B.bg,Bi=same?A.ink:B.ink;
+  const block=(y,y2,bg,ink,head,ks,txt,rad,dots,seed,ord,sc,R)=>{const m=story?44:0;c.fillStyle=bg;c.fillRect(0,y,W,y2-y);y+=m;
+    c.save();c.beginPath();c.rect(0,y-m-(story&&y<400?300:0),W,y2-y+m+300);c.clip();c.fillStyle=L[ks[0]].sun;c.beginPath();c.arc(886,y+186,R*1.12,0,TAU);c.fill();c.restore();
+    bloom(c,886,y+186,R,rad,dots,seed);
+    c.textAlign='left';c.fillStyle=ink;fit(c,head,64,y+72,33,600);
+    const nm=ks.length>2?join(ks.map(sh)):ks.map(k=>tx(k,'n')).join(' + ');fit(c,nm,64,y+142,56,610,1);
+    para(c,txt,64,y+204,33,600,1.5,4);score(c,W,y2-62-m,ord,sc,ink)};
+  c.fillStyle=A.bg;c.fillRect(0,0,W,H);
+  block(top,h1,A.bg,A.ink,S.name?`${u().r2} · ${S.name}`:u().r2,[o[0]],D[o[0]].r,f.ra,f.da,f.seed,o,s,138);
+  block(h1,h2,Bb,Bi,u().g2,f.gt,f.gt.length<2?D[g[0]].g:en()?`When I love someone, I ${join(f.gt.map(k=>GIVEE[k].replace('your','my').replace('you feel','I feel')))}.`:'เวลารักใคร ฉันมักจะ'+join(f.gt.map(k=>GIVE[k])),f.rb,f.db,f.seed+'g',g,v,128);
+  c.fillStyle=A.near;c.fillRect(0,h2,W,H);c.fillStyle=CREAM;c.textAlign='left';let y=h2+(story?100:72);fit(c,u().tip,64,y,44,950,1);
+  D[o[0]].t.forEach((t,i)=>{y+=story?96:74;c.save();c.translate(92,y+12);leaf(c,o[0],o[0]==='P'?42:50,3+i);c.restore();c.fillStyle=CREAM;c.font=`500 34px Anuphan,"Noto Sans Thai",sans-serif`;let z=34;while(c.measureText(t).width>870&&z>22)c.font=`500 ${--z}px Anuphan,"Noto Sans Thai",sans-serif`;c.fillText(t,140,y)});
+  c.globalAlpha=.8;c.font='500 24px Anuphan,sans-serif';c.fillText(page().slice(8,-1),64,h2+(story?480:372));c.globalAlpha=1}
+
+/* ---------- couple mode ---------- */
+// A person is packed as: name, totals wanted and given, and the order of languages. Never single answers.
+const pack=f=>({n:S.name,w:KS.map(k=>f.s[k]),g:KS.map(k=>f.v[k]),o:f.o.join(''),q:f.g.join('')});
+const good=p=>{try{const od=(o,t)=>[...o].sort().join('')==='AGPTW'&&[...o].every((k,i)=>!i||t[KS.indexOf(o[i-1])]>=t[KS.indexOf(k)]),ok=t=>t.length===5&&t.every(x=>Number.isInteger(x)&&x>=0&&x<=6)&&t.reduce((a,b)=>a+b)===10;return typeof p.n==='string'&&p.n.length<=18&&ok(p.w)&&ok(p.g)&&od(p.o,p.w)&&od(p.q,p.g)}catch{return false}};
+const toLink=p=>page()+'#pair-'+(en()?'e':'t')+btoa(String.fromCharCode(...new TextEncoder().encode(p.w.join('')+p.g.join('')+p.o+p.q+p.n))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'z';
+function fromHash(h){const m=/^#pair-([et])([\w-]+)z$/.exec(h);if(!m)return null;try{const t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));const p={n:t.slice(20).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim(),w:[...t.slice(0,5)].map(Number),g:[...t.slice(5,10)].map(Number),o:t.slice(10,15),q:t.slice(15,20)};return good(p)?{p,l:m[1]==='e'?'en':'th'}:null}catch{return null}}
+const mine=()=>{try{const d=JSON.parse(localStorage.getItem('love-mine'));return good(d.p)?d:null}catch{return null}};
+const spread=t=>KS.flatMap((k,i)=>Array(t[i]).fill(k));
+function open1(p){const s={},v={};KS.forEach((k,i)=>{s[k]=p.w[i];v[k]=p.g[i]});return make(p.n,s,v,[...p.o],[...p.q],spread(p.w),spread(p.g))}
+const nt=(n,side)=>{n=n||u()[side];return!en()&&/^[\x21-\x7e]/.test(n)?` ${n} `:n}, tidy=t=>t.replace(/ {2,}/g,' ').trim();
+const top1=(f)=>KS.slice().sort((a,b)=>f(b)-f(a))[0];
+function duo(){const me=pack(facts()),[a,b]=[me,S.peer].sort((x,y)=>JSON.stringify([x.n,x.w,x.g])<JSON.stringify([y.n,y.w,y.g])?-1:1),A=open1(a),B=open1(b),x=u(),na=nt(a.n,'L'),nb=nt(b.n,'R');
+  const say=(X,Y,nx,ny)=>{const k=top1(k=>Math.min(X.v[k],Y.s[k])*10+Y.s[k]),m=top1(k=>X.v[k]-Y.s[k]),t=top1(k=>Y.s[k]*1.1-X.v[k]);
+    return{meet:tidy(Math.min(X.v[k],Y.s[k])>1?x.meet(nx,ny,k,Y.s[k]===Y.s[Y.o[0]]):x.none(nx,ny)),miss:tidy(X.v[m]-Y.s[m]>=2?x.miss(nx,ny,m):x.ok(nx,ny)),t:tidy(`${nx.trim()}: ${x.t[t](ny)}`),tk:t,mk:k}};
+  const p=say(A,B,na,nb),q=say(B,A,nb,na);return{A,B,a,b,na:na.trim(),nb:nb.trim(),title:tidy(x.ph2(na,nb)),rows:[[x.pm,[p.meet,q.meet]],[x.pg,[p.miss,q.miss]],[x.pt,[p.t,q.t]]]}}
+function card3(c,story,p=99){const d=duo(),{A,B}=d,W=1080,H=story?1920:1350,a=L[A.o[0]],b0=L[B.o[0]],same=a===b0,bb=same?a.far:b0.bg,bf=same?a.bg:b0.far,T=p<90?p:null,y0=story?330:128,y1=story?1010:650,gy=y1-64,R=story?205:166,fy=story?700:425,X1=262,X2=818;
+  c.fillStyle=a.bg;c.fillRect(0,0,W,H);
+  const half=()=>{c.beginPath();c.moveTo(W,y0);for(let y=y0;y<=y1;y+=8)c.lineTo(W/2+Math.sin((y-y0)/(y1-y0)*TAU)*26,y);c.lineTo(W,y1);c.closePath()};
+  c.save();half();c.fillStyle=bb;c.fill();c.restore();
+  const e=seg(p,0,.9);[[X1,a],[X2,b0]].forEach(([x,l])=>{c.fillStyle=l.sun;c.beginPath();c.arc(x,lerp(gy+R,fy,e),R*1.12,0,TAU);c.fill()});
+  ridge(c,W,y1,gy,a.far,34,.8);c.save();half();c.clip();ridge(c,W,y1,gy,bf,34,.8);c.restore();
+  const g=seg(p,.4,1.4),h=lerp(gy+60,fy,g);if(g>0){stem(c,X1+10,h,X1-34,y1+20,15,rng(A.seed+'1'),g);stem(c,X2-10,h,X2+34,y1+20,15,rng(B.seed+'1'),g)}
+  c.fillStyle=a.near;c.fillRect(0,y1,W,H);
+  // giving petals travel from one flower to the other
+  [[A,1,-R*.42],[B,-1,R*.5]].forEach(([P,s,dy],j)=>{for(let i=0;i<4;i++){const z=seg(p,2.2+i*.18+j*.3,3+i*.18+j*.3);if(z<=0)continue;const q=(i+.5)/4,x=lerp(s>0?X1:X2,s>0?X1+R*1.05+q*(X2-X1-2.1*R):X2-R*1.05-q*(X2-X1-2.1*R),z),y=fy+dy-Math.sin(q*Math.PI)*24*z;c.save();c.translate(x,y);c.rotate(s*Math.PI/2);c.translate(0,20);leaf(c,P.gt[i%P.gt.length],30+i*7,i+3);c.restore()}});
+  if(g>0)[[A,X1,.14],[B,X2,-.14]].forEach(([P,x,r])=>{c.save();c.translate(x,h);c.rotate(r*seg(p,1.6,2.6));bloom(c,0,0,R,P.ra,P.da,P.seed,clamp((p-1)/1.5),T);c.restore()});
+  c.fillStyle=CREAM;c.fillRect(0,0,W,y0);
+  c.textAlign='center';c.fillStyle='#4a0d22';fit(c,d.title,W/2,y0-46,62,980,1);
+  [[X1,d.na,A,a.ink],[X2,d.nb,B,same?a.ink:b0.ink]].forEach(([x,n,P,k])=>{c.fillStyle=k;fit(c,n,x,y0+48,36,440);fit(c,u().wn(P.o[0]),x,y0+84,26,440)});
+  c.globalAlpha=seg(p,2.6,3.6);c.textAlign='left';
+  // the text block takes the space it needs; it shrinks before it can overflow
+  const sc=(z,draw)=>{let y=y1+(story?84:62);for(const[hd,ls]of d.rows){c.fillStyle=a.sun;if(draw)fit(c,hd,64,y,z*1.2,950,1);y+=z*1.62;c.fillStyle=CREAM;for(const l of ls){c.font=`500 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;const ws=cut(l);let line='',out=[];for(const w of ws){if(line&&!/^[\sๆ”’,.!?:)]+$/.test(w)&&c.measureText(line+w).width>950){out.push(line);line=w.trimStart()}else line+=w}out.push(line);out.forEach((o,i)=>{if(draw)c.fillText(o.trim(),64,y+i*z*1.4)});y+=out.length*z*1.4+z*.22}y+=z*.95}return y};
+  let z=story?44:40;while(sc(z)>H-(story?230:46)&&z>22)z--;sc(z,1);
+  c.globalAlpha=1;c.textAlign='right';c.fillStyle=CREAM;c.font='500 22px Anuphan,sans-serif';c.fillText(page().slice(8,-1),W-40,H-(story?200:22))}
+function pairView(play){const x=u(),has=!!S.peer;$('pno').hidden=has;$('pyes').hidden=!has;$('see').hidden=!has;if(!has)return;const d=duo(),pn=nt(S.peer.n,'R');
+  $('see').textContent=tidy(x.see(pn));$('ptitle').textContent=d.title;$('pback').textContent=tidy(x.pb(pn));
+  $('ptext').innerHTML=d.rows.map(()=>'<div><h3></h3><p></p><p></p></div>').join('');d.rows.forEach(([h,l],i)=>{const e=$('ptext').children[i].children;e[0].textContent=h;e[1].textContent=l[0];e[2].textContent=l[1]});
+  $('card3').alt=d.title+'. '+d.rows.map(([h,l])=>h+': '+l.join(' ')).join(' ');
+  $('wings').innerHTML=[0,1].map(()=>`<div class="wing"><div class="wh"><b></b><b></b></div>${KS.map(k=>`<div class="wr"><span><small></small><i style="background:${L[k].c}"></i></span><em></em><span><i style="background:${L[k].c}"></i><small></small></span></div>`).join('')}</div>`).join('');
+  [[d.A,d.B,nt(d.na),nt(d.nb)],[d.B,d.A,nt(d.nb),nt(d.na)]].forEach(([P,Q,m,n],i)=>{const w=$('wings').children[i],b=w.querySelectorAll('b');b[0].textContent=tidy(x.gives(m));b[1].textContent=tidy(x.wants(n));w.querySelectorAll('.wr').forEach((r,j)=>{const k=KS[j],t=r.querySelectorAll('i'),s=r.querySelectorAll('small');r.querySelector('em').textContent=sh(k)[0].toUpperCase()+sh(k).slice(1);[P.v[k],Q.s[k]].forEach((v,z)=>{t[z].style.width=v/6*100+'%';s[z].textContent=v*10+'%'})})})}
+let form='peer';
+function ask(who){form=who;const x=u();$('eh').textContent=x.eh[who];$('ename').value='';$('eerr').textContent='';
+  $('erows').innerHTML=KS.map(k=>`<div class="er"><span></span>${['w','g'].map(t=>`<select id="e${t}${k}">${[0,1,2,3,4,5,6].map(n=>`<option value="${n}">${n*10}%</option>`).join('')}</select>`).join('')}</div>`).join('')+'<div class="er"><b></b><b id="esw">0%</b><b id="esg">0%</b></div>';
+  [...$('erows').children].forEach((r,i)=>{if(i<5){r.children[0].textContent=tx(KS[i],'n');r.children[1].setAttribute('aria-label',x.ew+' '+sh(KS[i]));r.children[2].setAttribute('aria-label',x.eg+' '+sh(KS[i]))}else r.children[0].textContent=x.sum});$('enter').showModal()}
+const read=()=>['w','g'].map(t=>KS.map(k=>+$('e'+t+k).value)), sum=a=>a.reduce((x,y)=>x+y);
+
+/* ---------- living scene: each answer feeds the flower ---------- */
+const mk=()=>({r:{W:0,T:0,G:0,A:0,P:0},n:0}),live={a:mk(),b:mk(),col:null,motes:[],hold:0};let demoOn=true;
+const DEMO=[[...'PPPPTTWWGA'],[...'AAAATTWWGG']];
+const lead=()=>S.step<0?'P':S.ans.length?rank(tally(got()),S.tb,got())[0]:'P';
+function paint(c){const e=document.documentElement.style;for(const k of['bg','ink','near'])e.setProperty('--'+k,rgb(c[k]))}
+const pal=k=>Object.fromEntries(['bg','ink','near','far','sun'].map(f=>[f,hex(L[k][f])]));
+function spring(o,a,tb,dt,full){const t=radii(a,tb),m=calm?1:1-Math.exp(-dt*5);for(const k of KS)o.r[k]+=((t[k]||0)-o.r[k])*m;o.n+=(a.length-o.n)*(calm?1:1-Math.exp(-dt*4));if(Math.abs(a.length-o.n)<.02)o.n=a.length}
+let geo={};
+function scene(now,dt){const cv=$('scene'),d=Math.min(devicePixelRatio||1,DPR),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const sh=$('sheet'),wide=sh.offsetLeft>w*.3,aw=wide?sh.offsetLeft:w,gy=live.gy=lerp(live.gy??(wide?h*.8:sh.offsetTop-20),wide?h*.8:sh.offsetTop-20,calm?1:1-Math.exp(-dt*7)),t=now/1000,demo=S.step<0;
+  if(now>live.hold){spring(live.a,demo?DEMO[0]:got(),demo?null:S.tb,dt);spring(live.b,demo?DEMO[1]:gave(),null,dt)}
+  const to=pal(lead()),k=calm?1:1-Math.exp(-dt*4);if(!live.col)live.col=to;else for(const f in to)live.col[f]=live.col[f].map((x,i)=>Math.abs(x-to[f][i])<.6?to[f][i]:lerp(x,to[f][i],k));paint(live.col);
+  const col=live.col,top=wide?h*.1:26,Rm=Math.min(aw*.36,(gy-top)*.4),na=live.a.n/10,nb=live.b.n/10,R=Rm*(demo?1:.42+.58*na),bx=nb>.01?1:0,x=aw/2-Rm*.36*(live.shift=lerp(live.shift??0,bx||S.mid?1:0,k)),y=lerp(gy-Rm*.5,top+Rm*1.05,demo?1:.3+.7*na)+(calm?0:Math.sin(t*.9)*2);
+  c.fillStyle=rgb(col.bg);c.fillRect(0,0,w,h);c.fillStyle=rgb(col.sun);c.beginPath();c.arc(aw/2+Rm*.15,lerp(gy,top+Rm*1.1,.35+.65*na),Rm*1.08,0,TAU);c.fill();
+  ridge(c,w,h,gy-16,rgb(col.far),26,.6+t*.02);
+  const x2=Math.min(x+Rm*1.36,aw-Rm*.46-6),y2=gy-Rm*.3*(.4+.6*nb),r2=Rm*.42*(.45+.55*nb);geo={x,y,x2,y2,R};
+  fast=true;const T=calm?null:t;
+  if(nb>.01)stem(c,x2,y2,x+Rm*.95,gy+30,Math.max(3,Rm*.035),rng('g'),clamp(nb*3));
+  stem(c,x,y,aw/2-Rm*.1,gy+34,Math.max(6,Rm*.065),rng('s4'),clamp(.4+na));
+  ridge(c,w,h,gy+(wide?34:14),rgb(col.near),12,2.4);
+  if(nb>.01)bloom(c,x2,y2,r2,live.b.r,demo?DEMO[1]:gave(),'g',1,T,live.b.n);
+  bloom(c,x,y,R,live.a.r,demo?DEMO[0]:got(),'d',1,T,live.a.n);
+  // pollen: drifts up in the colours chosen so far, or travels to the second flower
+  const pool=demo?DEMO[0]:S.ans;if(!calm&&pool.length&&live.motes.length<16&&Math.random()<dt*2.2){live.motes.push({x:x+(Math.random()-.5)*R,y:y+(Math.random()-.5)*R,a:Math.random()*TAU,k:pool[Math.random()*pool.length|0],t:0,d:4+Math.random()*3})}
+  live.motes=live.motes.filter(m=>(m.t+=dt/m.d)<1);live.motes.forEach(m=>{const p=m.t;let mx,my;if(m.to){const e=p*p*(3-2*p);mx=lerp(m.x,m.to[0],e);my=lerp(m.y,m.to[1],e)-Math.sin(p*Math.PI)*Rm*.7+Math.sin(p*9+m.a)*6}else{mx=m.x+Math.sin(p*5+m.a)*26;my=m.y-p*Rm*1.3}c.globalAlpha=Math.sin(Math.min(1,p*1.05)*Math.PI);c.fillStyle=L[m.k].c;c.beginPath();c.arc(mx,my,m.to?4.5:3,0,TAU);c.fill();c.strokeStyle='#fff3cf';c.lineWidth=1;c.stroke()});c.globalAlpha=1;
+  fast=false}
+function pollinate(){if(calm)return;const{x,y}=geo,sc=$('sheet'),gy=sc.offsetLeft>$('scene').clientWidth*.3?$('scene').clientHeight*.8:sc.offsetTop-20;S.ans.slice(0,10).forEach((k,i)=>live.motes.push({x,y,k,a:i,t:-i*.06,d:1.8,to:[x+geo.R*1.3,gy-4]}))}
+
+/* ---------- five small stories: two flowers and one way to say love ---------- */
+// Ground is y = 0 and up is negative. Each scene is 200 units high and as wide as the band.
+const PALS={W:'P',T:'W',G:'W',A:'W',P:'W'};
+function plant(c,k,x,h,R,lean,open,t,i=0){const hx=x+Math.sin(lean)*h*.6,hy=-h*Math.cos(lean*.7),k2=PALS[k];c.strokeStyle=k==='W'?L.A.c:L.A.d;c.lineWidth=Math.max(4,R*.15);c.lineCap='round';c.beginPath();c.moveTo(x,6);c.quadraticCurveTo(x-Math.sin(lean)*h*.12,-h*.6,hx,hy);c.stroke();
+  [[-1.15,.2],[1.1,.32]].forEach(([r,f],j)=>{c.save();c.translate(x,-h*f);c.rotate(r+Math.sin(t*1.4+i+j)*.05);leaf(c,'A',R*.95);c.restore()});
+  c.save();c.translate(hx,hy);c.rotate(lean*.8);bloom(c,0,0,R,{[k]:1,[k2]:.6},Array(10).fill(k),'tale'+k+i,open,t);c.restore();return[hx,hy]}
+const star=(c,x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.38:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.fill()};
+const STORY={
+// Kind words travel across, and the other flower opens
+W(c,t,w){const p=t%5.5/5.5,o=seg(p,.34,.62)*(1-seg(p,.92,1)),say=p<.5?1:0,[x,y]=plant(c,'W',-56,104,40,.12+Math.sin(t*5)*.05*say,1,t,1);
+  plant(c,'W',62,lerp(66,96,o),lerp(30,40,o),lerp(.42,-.1,o),lerp(.42,1,o),t,2);
+  c.strokeStyle=L.W.ink;c.lineCap='round';for(let i=0;i<3;i++){const q=clamp((p-.04-i*.09)/.3);if(q<=0||q>=1)continue;c.globalAlpha=Math.sin(q*Math.PI);c.lineWidth=5;c.beginPath();c.arc(x+18,y,34+q*56,-.42,.42);c.stroke()}
+  for(let i=0;i<4;i++){const q=clamp((p-.1-i*.07)/.36);if(q<=0||q>=1)continue;c.globalAlpha=Math.sin(q*Math.PI);c.save();c.translate(lerp(x+36,56,q),y-20-Math.sin(q*Math.PI)*30+i*7);c.rotate(q*5+i);leaf(c,i%2?'P':'W',15);c.restore()}c.globalAlpha=1},
+// Day turns to night, and they are still side by side
+T(c,t,w){const p=t%9/9,night=seg(p,.46,.56)*(1-seg(p,.94,1)),q=p<.5?p*2:p*2-1,r=Math.min(w*.4,150),a=Math.PI*(1+q),x=Math.cos(a)*r,y=-62+Math.sin(a)*88;
+  c.fillStyle='#fff6e6';for(let i=0;i<9;i++){c.globalAlpha=night*(.55+.45*Math.sin(t*3+i*2));star(c,(i/8-.5)*w*.86,-118-((i*37)%60),5+i%3)}c.globalAlpha=clamp(Math.sin(q*Math.PI)*4);
+  if(p<.5){c.fillStyle=L.T.sun;c.beginPath();c.arc(x,y,20,0,TAU);c.fill();c.strokeStyle=L.T.sun;c.lineWidth=4;c.lineCap='round';for(let i=0;i<8;i++){const b=i*TAU/8+t*.4;c.beginPath();c.moveTo(x+Math.cos(b)*27,y+Math.sin(b)*27);c.lineTo(x+Math.cos(b)*34,y+Math.sin(b)*34);c.stroke()}}
+  else{c.fillStyle='#fff6e6';c.beginPath();c.arc(x,y,19,Math.PI*.35,Math.PI*1.65);c.quadraticCurveTo(x-6,y,x+19*Math.cos(Math.PI*.35),y+19*Math.sin(Math.PI*.35));c.fill()}
+  c.globalAlpha=1;const s=Math.sin(t*1.1)*.05;plant(c,'T',-44,86,40,.17+s,1,t,1);plant(c,'T',44,78,37,-.17+s,1,t,2)},
+// A small present goes over, opens, and makes the other flower glow
+G(c,t,w){const p=t%5.5/5.5,g=seg(p,.08,.46),o=seg(p,.52,.64)*(1-seg(p,.93,1)),x=lerp(-34,20,g),y=-4-Math.abs(Math.sin(g*Math.PI*3))*26*(1-g*.4),sq=1-Math.abs(Math.cos(g*Math.PI*3))*.12*(g>0&&g<1?1:0);
+  plant(c,'G',-76,92,36,.1+.18*Math.sin(clamp(p/.2)*Math.PI),1,t,1);plant(c,'G',74,lerp(74,96,o),lerp(29,38,o),lerp(-.12,-.02,o)-.2*o*(1-o),lerp(.7,1,o),t,2);
+  for(let i=0;i<12;i++){if(!o)break;const a=-Math.PI*(.08+.84*i/11),d=o*(58+i%3*16);c.globalAlpha=clamp(1.5-o*1.1);c.save();c.translate(x+Math.cos(a)*d,y-26+Math.sin(a)*d);c.rotate(i+o*4);leaf(c,['G','W','P'][i%3],13);c.restore()}c.globalAlpha=1;
+  c.save();c.translate(x,y);c.scale(2-sq,sq);c.fillStyle=L.G.sun;c.beginPath();c.roundRect(-18,-30,36,30,4);c.fill();c.fillStyle='#e8921c';c.fillRect(6,-30,12,30);c.fillStyle=L.G.c;c.fillRect(-4,-30,8,30);
+  c.translate(16*o,-30-o*18);c.rotate(o*.7);c.fillStyle='#ffd08a';c.beginPath();c.roundRect(-21,-8,42,10,3);c.fill();c.fillStyle=L.G.c;c.fillRect(-4,-8,8,10);c.strokeStyle=L.G.c;c.lineWidth=5;c.beginPath();c.ellipse(-9,-14,9,5,.5,0,TAU);c.ellipse(9,-14,9,5,-.5,0,TAU);c.stroke();c.restore()},
+// Rain comes. One leaf reaches over, and the tired flower stands up again
+A(c,t,w){const p=t%7/7,wet=seg(p,.04,.14)*(1-seg(p,.8,.9)),k=seg(p,.22,.4)*(1-seg(p,.92,1)),up=seg(p,.42,.62)*(1-seg(p,.95,1)),n=Math.round(w/13);
+  c.strokeStyle='#3f7fe8';c.lineWidth=3.4;c.lineCap='round';for(let i=0;i<n;i++){const x=(i+.5)/n*w-w/2,q=(t*1.15+i*.618)%1,end=k>.6&&x>-34&&x<86?-104:-6,y=-196+q*200;if(y<end){c.globalAlpha=wet*.9;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+12);c.stroke()}}
+  if(k>.6)for(let i=0;i<5;i++){const q=(t*1.6+i*.2)%1;c.globalAlpha=wet*(1-q);c.fillStyle='#3f7fe8';c.beginPath();c.arc(-18+i*24+(i%2?1:-1)*q*8,-104-Math.sin(q*Math.PI)*10,2.4,0,TAU);c.fill()}c.globalAlpha=1;
+  plant(c,'P',42,lerp(42,54,up),lerp(20,25,up),lerp(.95,.04,up),lerp(.55,1,up),t,2);
+  plant(c,'A',-62,118,36,.06+.05*k,1,t,1);c.save();c.translate(-60,-72);c.rotate(lerp(.8,1.16,k)+Math.sin(t*2)*.02);c.strokeStyle=L.A.d;c.lineWidth=6;c.beginPath();c.moveTo(0,4);c.lineTo(0,-24);c.stroke();c.translate(0,-18);c.scale(1.25,1);leaf(c,'A',lerp(74,132,k));c.restore()},
+// They lean in until they touch
+P(c,t,w){const p=t%5.5/5.5,k=seg(p,.08,.4)*(1-seg(p,.86,1)),b=k>.9?Math.sin(t*4.5)*.018:Math.sin(t*1.2)*.03,g=lerp(66,48,k);
+  plant(c,'P',-g,100,40,lerp(-.16,.24,k)+b,1,t,1);plant(c,'P',g,92,38,lerp(.16,-.24,k)-b,1,t,2);
+  for(let i=0;i<5;i++){const q=clamp((p-.4-i*.06)/.34);if(q<=0||q>=1)continue;c.globalAlpha=Math.sin(q*Math.PI);c.save();c.translate((i-2)*17+Math.sin(q*6+i)*7,-122-q*38);c.rotate(Math.sin(q*5+i)*.3);leaf(c,'P',17+i%3*5);c.restore()}c.globalAlpha=1}};
+const DR=[radii(DEMO[0]),radii(DEMO[1])];
+STORY.D=(c,t)=>{const p=t%4/4;[[-64,.1],[64,-.1]].forEach(([x,r],i)=>{stem(c,x,-14,x*1.12,86,5,rng('p'+i));c.save();c.translate(x,-22);c.rotate(r+Math.sin(t*.8+i)*.03);bloom(c,0,0,44,DR[i],DEMO[i],'p'+i,1,t);c.restore()});for(let i=0;i<6;i++){const s=i%2?-1:1,q=(p+i/6)%1,x=lerp(-34,34,q)*s,y=(s>0?-52:16)-Math.sin(q*Math.PI)*16;c.globalAlpha=Math.sin(q*Math.PI);c.save();c.translate(x,y);c.rotate(s*Math.PI/2);leaf(c,s>0?'A':'P',19,3);c.restore()}c.globalAlpha=1};
+function tale(cv,t){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2),W=Math.round(w*d),H=Math.round(h*d),k=cv.dataset.k;if(!w||!h)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H} // both sides, or a phone stretches the picture
+  const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);fast=true;
+  if(k==='D'){const z=Math.min(W,H)/240;c.setTransform(z,0,0,z,W/2,H*.62);STORY.D(c,t)}
+  else{const z=Math.min(H/210,W/236),u=W/z;c.setTransform(z,0,0,z,W/2,H-22*z);const g=k==='P'?'#ff7ea6':L[k].far,hill=(f,a,y)=>{c.fillStyle=f;c.beginPath();c.moveTo(-u/2,40);for(let x=-u/2;x<=u/2+8;x+=8)c.lineTo(x,y+Math.sin(x*.018+a)*6);c.lineTo(u/2+8,40);c.fill()};
+    hill(g,k.charCodeAt(0),-10);STORY[k](c,t,u);hill(g,k.charCodeAt(0)+2,-5)}
+  fast=false}
+const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));
+
+/* ---------- one clock for all motion ---------- */
+let prev=0,revs=[],dirty=true,slow=0,DPR=2;
+function tick(now){const dt=Math.min(.05,(now-prev)/1000||.016);
+  if(now-prev>=(still()?200:24)){if(!calm&&prev&&DPR>1){slow=Math.max(0,slow+(now-prev>55&&now-prev<400?1:-1));if(slow>30)DPR=1}prev=now;
+    if(seen.has($('scene'))&&!$('play').hidden&&(!calm||dirty)){scene(now,dt);dirty=false}
+    for(const e of seen)if(e.dataset.k&&(!still()||!e.dataset.done)){tale(e,still()?3.6:now/1000);e.dataset.done=1}
+    revs=revs.filter(v=>{const p=(now-v.t)/1000,cv=v.cv,st=S.fmt==='story';if(p<0)return 1;cv.width=720;cv.height=st?1280:900;const c=cv.getContext('2d');c.scale(2/3,2/3);fast=true;v.fn(c,st,Math.min(p,4.2));fast=false;if(p>=4.2)cv.hidden=true;return p<4.2})}
+  requestAnimationFrame(tick)}
+
+/* ---------- page ---------- */
+function words(){const x=u();document.documentElement.lang=S.lang;document.title=x.title;$$('[data-t]').forEach(e=>{const k=x[e.dataset.t];if(typeof k==='string')e.textContent=k});$$('[data-h]').forEach(e=>e.textContent=x.h1[e.dataset.h]);
+  $('lang').textContent=x.other;$('motion').textContent=calm?x.mon:x.moff;$('lang').lang=en()?'th':'en';$('name').placeholder=x.ph;$('hint').textContent=x.hint;
+  if(!$('five').children.length){$('five').innerHTML=KS.map(k=>`<article style="background:${k==='P'?L.P.far:L[k].bg};color:${L[k].ink}"><div><h3></h3><p></p></div><canvas data-k="${k}" aria-hidden="true"></canvas></article>`).join('');$$('#five canvas').forEach(e=>io.observe(e))}
+  $$('#five article').forEach((e,i)=>{e.querySelector('h3').textContent=tx(KS[i],'n');e.querySelector('p').textContent=x.d[KS[i]]})}
+// what the first screen offers after an invite, or when this device has a result
+let note='';
+function doors(){const x=u(),d=mine();$('last').hidden=!d;if(d)$('last').textContent=tidy(x.last(d.p.n&&!en()?nt(d.p.n):d.p.n));$('have').hidden=!S.peer;$('lead').textContent=note?x[note]:S.peer?tidy(x.invited(S.peer.n&&!en()?nt(S.peer.n):S.peer.n)):x.lead}
+function invite(h){const d=fromHash(h);note='';if(!d){if(h.startsWith('#pair-'))note='bad';return}const m=mine();if(m&&JSON.stringify(m.p)===JSON.stringify(d.p)){note='self';return}S.peer=d.p;return d.l}
+const tops=()=>{const s=tally(got()),m=Math.max(...Object.values(s));return Object.keys(s).filter(k=>s[k]===m)};
+const needTB=()=>!S.tb&&tops().length>1;
+const rise=e=>{if(!calm&&e.animate)[...e.children].forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*45,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
+function view(focus,stay){dirty=true;const res=!!S.me||S.step>20||(S.step===20&&!needTB()),mid=S.step===10&&!S.mid;$('play').hidden=res;$('about').hidden=S.step>=0;$('result').hidden=!res;$('intro').hidden=S.step>=0;$('mid').hidden=!mid;$('quiz').hidden=S.step<0||mid||res;
+  doors();if(res)return result(focus,stay);
+  if(S.step>=0&&!mid){const x=u(),tb=S.step===20,q=tb?null:Q[S.sex][S.step],qe=tb?null:QE[S.sex][S.step],ks=tb?tops():Object.keys(q[1]),text=k=>tb?(en()?TBE:TB)[k]:(en()?qe:q)[1][k];
+    $('q').textContent=tb?x.tbq:(en()?qe:q)[0];$('part').textContent=tb?x.ptb:S.step<10?x.p1:x.p2;$('count').textContent=tb?'':x.cnt(S.step+1);
+    $('opts').innerHTML=ks.map(k=>`<button type="button" data-k="${k}"></button>`).join('');[...$('opts').children].forEach(b=>b.textContent=text(b.dataset.k));
+    if(focus){$('q').focus({preventScroll:true});rise($('quiz'))}}
+  if(mid&&focus){$('midh').focus({preventScroll:true});rise($('mid'))}
+  if(!stay)scrollTo(0,0)}
+let job=0;
+async function drawCards(play){const id=++job,story=S.fmt==='story';blobs=[];$$('.shot').forEach(e=>e.classList.toggle('story',story));
+  const cover=$('reveal');cover.hidden=calm||!play;
+  try{const tx='ภาษารัก0123456789%Aa'+S.name;await Promise.race([Promise.all(['98px Chonburi','600 40px Anuphan','500 34px Anuphan'].map(f=>document.fonts.load(f,tx))),new Promise(r=>setTimeout(r,4000))])}catch{}
+  if(id!==job)return;if(play&&!calm)revs=[{t:performance.now(),cv:cover,fn:card1}];
+  [[$('card'),card1],[$('card2'),card2],...(S.peer?[[$('card3'),card3]]:[])].forEach(([im,fn],i)=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=story?1920:1350;fn(cv.getContext('2d'),story);im.src=cv.toDataURL('image/png');cv.toBlob(b=>{if(id===job)blobs[i]=b},'image/png')})}
+function result(focus,stay){const x=u(),f=facts(),{s,v,o,g}=f,m=o[0],n=g[0],y=S.sex;paint(pal(m));live.col=pal(m);
+  $('rname').innerHTML=en()?'<span></span>':'<span></span><span></span>';const sp=$('rname').children;if(en())sp[0].textContent=flower(o);else{sp[0].textContent='ดอก'+L[m].first;sp[1].textContent=L[o[1]].second}
+  const nm=S.name&&!en()?(latin()?S.name+' ':S.name):S.name;$('rmain').textContent=x.main(nm,tx(m,'n'),tx(o[1],'n'),join(f.gt.map(k=>x.q(tx(k,'n')))));
+  $('card').alt=`${flower(o)}. `+o.map(k=>`${tx(k,'n')} ${s[k]*10}%`).join(', ');$('card2').alt=`${x.r2}: ${C2[S.lang][m].r} ${x.g2}: ${C2[S.lang][n].g} ${x.tip}: ${C2[S.lang][m].t.join(', ')}`;
+  const same=f.gt.includes(m);
+  const tiles=[tx(m,'feel'),y?(en()?DEEPE:DEEP)[y][m]:'',x.you((en()?GIVEE:GIVE)[n])+(same?x.same:x.diff(sh(m))),tx(m,'ask'),tx(m,'care'),same?x.qs:x.qd].map((t,i)=>[x.s[i],t]).filter(t=>t[1]);$('three').innerHTML=tiles.map(()=>'<div><h3></h3><p></p></div>').join('');tiles.forEach((t,i)=>{const d=$('three').children[i];d.children[0].textContent=t[0];d.children[1].textContent=t[1]});
+  try{localStorage.setItem('love-mine',JSON.stringify({p:pack(f),sex:S.sex}))}catch{}pairView();
+  $('bars').innerHTML=o.map(k=>`<div class="bar"><canvas width="88" height="88" data-l="${k}"></canvas><div><span></span><i style="width:${s[k]*10}%;background:${L[k].c}"></i><i class="g" style="width:${v[k]*10}%;background:${L[k].c}"></i></div><b>${s[k]*10}%<small>${v[k]*10}%</small></b></div>`).join('');
+  $$('#bars .bar').forEach((e,i)=>{e.querySelector('span').textContent=tx(o[i],'n');const c=e.querySelector('canvas').getContext('2d');c.translate(44,84);petal(c,o[i],78,3)});
+  $('tie').textContent=(S.tb?x.t1:'')+(s[o[1]]===s[o[2]]?x.t2:'');
+  ['post','story'].forEach(k=>$('f-'+k).setAttribute('aria-pressed',S.fmt===k));$('hint').textContent=x.hint;
+  drawCards(focus);if(!stay){scrollTo(0,0);$('cards').scrollLeft=0}if(focus)$('rname').focus({preventScroll:true})}
+const grow=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!calm)$$('#bars i').forEach((b,i)=>b.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:i*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))}),{threshold:.3});grow.observe($('bars'));
+
+// The chosen petal flies from the answer into the flower
+function fly(k,b){if(calm||!b.animate)return 0;const r=b.getBoundingClientRect(),cv=document.createElement('canvas'),sc=$('scene').getBoundingClientRect();cv.width=cv.height=162;cv.className='fly';const c=cv.getContext('2d');c.translate(81,150);petal(c,k,130,3);document.body.append(cv);
+  const g=S.step<10||S.step===20?[geo.x,geo.y]:[geo.x2,geo.y2],x0=r.left+40,y0=r.top+r.height/2-27,x1=sc.left+g[0]-27,y1=sc.top+g[1]-27,xm=(x0+x1)/2+60,ym=Math.min(y0,y1)-10;
+  cv.animate([{transform:`translate(${x0}px,${y0}px) rotate(0) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-24}px) rotate(20deg) scale(1)`,opacity:1,offset:.2},{transform:`translate(${xm}px,${ym+(y0-y1)*.25}px) rotate(200deg) scale(.95)`,offset:.65},{transform:`translate(${x1}px,${y1}px) rotate(360deg) scale(.35)`,opacity:.9}],{duration:620,easing:'ease-in-out'}).onfinish=()=>cv.remove();setTimeout(()=>cv.remove(),900);return 520}
+
+$('intro').addEventListener('submit',e=>{e.preventDefault();S.name=$('name').value.trim();S.sex=document.querySelector('[name=sex]:checked').value;S.step=0;S.mid=false;S.ans=[];S.tb=null;S.me=null;note='';live.a=mk();live.b=mk();live.motes=[];view(1)});
+let busy=false;
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k,w=fly(k,b);b.classList.add('hit');live.hold=performance.now()+w;
+  const next=()=>{busy=false;if(S.step===20)S.tb=k;else S.ans[S.step]=k;S.step++;view(1);if(S.step===10&&!S.mid)setTimeout(pollinate,1100)};
+  if(w){busy=true;const last=S.step>=19;setTimeout(next,last?700:240)}else next()});
+$('midb').addEventListener('click',()=>{S.mid=true;view(1)});
+$$('.back').forEach(b=>b.addEventListener('click',()=>{if(busy)return;S.tb=null;if(S.step<=10)S.mid=false;S.step--;S.ans.length=Math.max(0,S.step);view(1)}));
+$('again').addEventListener('click',()=>{revs=[];S={...S,step:-1,mid:false,ans:[],tb:null,me:null};note='';view()});
+const jump=e=>e.scrollIntoView({behavior:calm?'auto':'smooth'});
+$('what').addEventListener('click',()=>{jump($('about'));$('abh').focus({preventScroll:true})});$('up').addEventListener('click',()=>{jump($('play'));$('name').focus({preventScroll:true})});
+$('motion').addEventListener('click',()=>{calm=!calm;mo=calm?'0':'1';try{localStorage.setItem('love-motion',mo)}catch{}$('motion').textContent=calm?u().mon:u().moff;dirty=true;live.motes=[];$$('canvas[data-k]').forEach(e=>delete e.dataset.done)});
+$('lang').addEventListener('click',()=>{S.lang=en()?'th':'en';try{localStorage.setItem('love-lang',S.lang)}catch{}try{if(site)history.replaceState(null,'',HOME[S.lang]+(S.peer?location.hash:''));else if(!S.peer)history.replaceState(null,'',en()?'#en':'#th')}catch{}revs=[];$('reveal').hidden=$('reveal3').hidden=true;words();view(0,1)});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair-')){invite(location.hash);view();return}const h=location.hash.slice(1);if((h==='en'||h==='th')&&h!==S.lang){S.lang=h;words();view(0,1)}});
+['post','story'].forEach(f=>$('f-'+f).addEventListener('click',()=>{S.fmt=f;revs=[];['post','story'].forEach(g=>$('f-'+g).setAttribute('aria-pressed',f===g));drawCards(false)}));
+$('replay').addEventListener('click',()=>{$('cards').scrollTo({left:0,behavior:calm?'auto':'smooth'});jump($('head'));drawCards(true)});
+$('cards').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();$('cards').children[d>0?1:0].scrollIntoView({behavior:calm?'auto':'smooth',inline:'center',block:'nearest'})}});
+const hint=t=>$('hint').textContent=t;
+$$('.sv').forEach(b=>b.addEventListener('click',async()=>{const n=+b.dataset.n,pick=n===2?[0,1]:n===3?[2]:[n],x=u(),hint=t=>$(n===3?'hint2':'hint').textContent=t;if(pick.some(i=>!blobs[i]))return hint(x.wait);
+  const files=pick.map(i=>new File([blobs[i]],`love-flower-${i===2?'pair':i+1}-${S.fmt}.png`,{type:'image/png'}));
+  try{if(dl)for(const f of files)await dl.save({filename:f.name,data:f});
+    else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files}))await navigator.share({files});
+    else for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);await new Promise(r=>setTimeout(r,350))}
+    hint(x.saved)}catch(e){hint(e?.name==='AbortError'?x.hint:x.nosave)}}));
+$('copy').addEventListener('click',async()=>{const x=u(),f=facts(),t=x.cap(who(),flower(f.o),sh(f.o[0]),join(f.gt.map(sh)))+'\n'+(site?page()+'\n':'')+x.tag;
+  try{await navigator.clipboard.writeText(t);hint(x.copied)}catch{hint(t)}});
+// couple mode controls
+async function sendLink(){const x=u(),url=toLink(pack(facts())),text=x.invt(S.name&&!en()?nt(S.name).trimStart():S.name),h=t=>$('hint2').textContent=t;
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);h(x.sent)}catch{h(url)}}
+$('inv').addEventListener('click',sendLink);$('pback').addEventListener('click',sendLink);
+$('ent').addEventListener('click',()=>ask('peer'));$('have').addEventListener('click',()=>ask('me'));$('ecancel').addEventListener('click',()=>$('enter').close());
+$('px').addEventListener('click',()=>{S.peer=null;pairView();$('hint2').textContent='';$('ph').focus({preventScroll:true})});
+$('last').addEventListener('click',()=>{const d=mine();if(!d)return;S.me=d.p;S.sex=d.sex||'';S.name=d.p.n;view(1)});
+$('erows').addEventListener('change',()=>{const[w,g]=read();$('esw').textContent=sum(w)*10+'%';$('esg').textContent=sum(g)*10+'%';$('eerr').textContent=''});
+$('eform').addEventListener('submit',e=>{e.preventDefault();const[w,g]=read(),od=t=>KS.slice().sort((a,b)=>t[KS.indexOf(b)]-t[KS.indexOf(a)]).join(''),p={n:$('ename').value.trim(),w,g,o:od(w),q:od(g)};if(!good(p)){$('eerr').textContent=u().ee;return}
+  $('enter').close();if(form==='me'){S.me=p;S.name=p.n;S.sex='';view(1)}else{S.peer=p;pairView();drawCards(false).then(()=>bloomPair())}});
+function bloomPair(){if(calm||!S.peer)return;$('reveal3').hidden=false;revs=revs.filter(v=>v.fn!==card3);revs.push({t:performance.now(),cv:$('reveal3'),fn:card3})}
+$('prep').addEventListener('click',()=>{jump($('ptitle'));bloomPair()});$('see').addEventListener('click',()=>{jump($('pair'));setTimeout(bloomPair,350)});
+io.observe($('duoart'));document.body.append($('enter'));
+const ro=new ResizeObserver(()=>{dirty=true});ro.observe($('sheet'));io.observe($('scene'));
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({...S,typed:$('name').value}));
+const boot=d=>{if(site)S.lang=location.pathname.startsWith('/lovelangquizthai')?'th':'en';else try{const l=localStorage.getItem('love-lang');if(l==='en'||l==='th')S.lang=l}catch{}
+  if(d&&d.v>=2&&Array.isArray(d.ans)){const{typed,...x}=d;S={...S,...x,v:3};if(S.step>10)S.mid=true;if(S.peer&&!good(S.peer))S.peer=null;if(S.me&&!good(S.me))S.me=null;$('name').value=typed||'';if(S.sex)$('s'+S.sex).checked=true}
+  const h=location.hash.slice(1);if(h==='en'||h==='th'){S.lang=h;if(site)try{history.replaceState(null,'',HOME[h])}catch{}}else{const l=invite(location.hash);if(!site)try{if(l&&!localStorage.getItem('love-lang'))S.lang=l}catch{S.lang=l||S.lang}}words();view();requestAnimationFrame(tick)};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const show=()=>$$('.sv').forEach(b=>b.hidden=false);
+if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;if(d)show()}).catch(()=>{});
+else if(window.top===window)show(); // when hosted on its own site
+}
+</script>
+</body></html>

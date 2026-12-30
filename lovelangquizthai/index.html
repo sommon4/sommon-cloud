@@ -2,10 +2,10 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ดอกไม้ภาษารัก</title>
-<meta name="description" content="แบบทดสอบภาษารัก 20 ข้อ ไทยและอังกฤษ ตอบจบแล้วได้ภาพดอกไม้และคำอธิบายของตัวเองไว้แชร์ | Love language quiz in Thai and English">
+<meta name="description" content="แบบทดสอบภาษารัก 20 ข้อ แยกชุดผู้หญิงและผู้ชาย ตอบจบแล้วได้ภาพดอกไม้และคำอธิบายของตัวเองไว้แชร์">
 <link rel="canonical" href="https://sommon.cloud/lovelangquizthai/">
-<meta property="og:type" content="website"><meta property="og:locale" content="th_TH">
-<meta property="og:url" content="https://sommon.cloud/lovelangquizthai/">
+<link rel="alternate" hreflang="th" href="https://sommon.cloud/lovelangquizthai/"><link rel="alternate" hreflang="en" href="https://sommon.cloud/lovelangquiz/">
+<meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:url" content="https://sommon.cloud/lovelangquizthai/">
 <meta property="og:title" content="ภาษารักของคุณบานเป็นดอกอะไร">
 <meta property="og:description" content="ตอบ 20 ข้อ แล้วรับภาพดอกไม้ภาษารักของคุณไว้แชร์ให้เพื่อนดู">
 <meta property="og:image" content="https://sommon.cloud/lovelangquizthai/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -384,6 +384,8 @@ U.th.priv='ชื่อและคำตอบอยู่ในเครื่
 U.th.mon='เปิดภาพเคลื่อนไหว';U.th.moff='หยุดภาพเคลื่อนไหว';U.en.mon='Play motion';U.en.moff='Pause motion';
 
 let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post',peer:null,me:null}, dl=null, blobs=[];
+// Each language has its own address on sommon.cloud
+const HOME={th:'/lovelangquizthai/',en:'/lovelangquiz/'},site=/(^|\.)sommon\.cloud$/.test(location.hostname),page=()=>'https://sommon.cloud'+HOME[S.lang];
 const en=()=>S.lang==='en', u=()=>U[S.lang], tx=(k,f)=>(en()?E:L)[k][f], sh=k=>(en()?SHE:SH)[k];
 
 const got=()=>S.ans.slice(0,10),gave=()=>S.ans.slice(10,20);
@@ -495,14 +497,13 @@ function card2(c,story){const f=facts(),{o,g,s,v}=f,W=1080,H=story?1920:1350,A=L
   block(h1,h2,Bb,Bi,u().g2,f.gt,f.gt.length<2?D[g[0]].g:en()?`When I love someone, I ${join(f.gt.map(k=>GIVEE[k].replace('your','my').replace('you feel','I feel')))}.`:'เวลารักใคร ฉันมักจะ'+join(f.gt.map(k=>GIVE[k])),f.rb,f.db,f.seed+'g',g,v,128);
   c.fillStyle=A.near;c.fillRect(0,h2,W,H);c.fillStyle=CREAM;c.textAlign='left';let y=h2+(story?100:72);fit(c,u().tip,64,y,44,950,1);
   D[o[0]].t.forEach((t,i)=>{y+=story?96:74;c.save();c.translate(92,y+12);leaf(c,o[0],o[0]==='P'?42:50,3+i);c.restore();c.fillStyle=CREAM;c.font=`500 34px Anuphan,"Noto Sans Thai",sans-serif`;let z=34;while(c.measureText(t).width>870&&z>22)c.font=`500 ${--z}px Anuphan,"Noto Sans Thai",sans-serif`;c.fillText(t,140,y)});
-  c.globalAlpha=.8;c.font='500 24px Anuphan,sans-serif';c.fillText('sommon.cloud/lovelangquizthai',64,h2+(story?480:372));c.globalAlpha=1}
+  c.globalAlpha=.8;c.font='500 24px Anuphan,sans-serif';c.fillText(page().slice(8,-1),64,h2+(story?480:372));c.globalAlpha=1}
 
 /* ---------- couple mode ---------- */
 // A person is packed as: name, totals wanted and given, and the order of languages. Never single answers.
 const pack=f=>({n:S.name,w:KS.map(k=>f.s[k]),g:KS.map(k=>f.v[k]),o:f.o.join(''),q:f.g.join('')});
 const good=p=>{try{const od=(o,t)=>[...o].sort().join('')==='AGPTW'&&[...o].every((k,i)=>!i||t[KS.indexOf(o[i-1])]>=t[KS.indexOf(k)]),ok=t=>t.length===5&&t.every(x=>Number.isInteger(x)&&x>=0&&x<=6)&&t.reduce((a,b)=>a+b)===10;return typeof p.n==='string'&&p.n.length<=18&&ok(p.w)&&ok(p.g)&&od(p.o,p.w)&&od(p.q,p.g)}catch{return false}};
-const PRE='https://sommon.cloud/lovelangquizthai/#pair-';
-const toLink=p=>PRE+(en()?'e':'t')+btoa(String.fromCharCode(...new TextEncoder().encode(p.w.join('')+p.g.join('')+p.o+p.q+p.n))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'z';
+const toLink=p=>page()+'#pair-'+(en()?'e':'t')+btoa(String.fromCharCode(...new TextEncoder().encode(p.w.join('')+p.g.join('')+p.o+p.q+p.n))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'z';
 function fromHash(h){const m=/^#pair-([et])([\w-]+)z$/.exec(h);if(!m)return null;try{const t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));const p={n:t.slice(20).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim(),w:[...t.slice(0,5)].map(Number),g:[...t.slice(5,10)].map(Number),o:t.slice(10,15),q:t.slice(15,20)};return good(p)?{p,l:m[1]==='e'?'en':'th'}:null}catch{return null}}
 const mine=()=>{try{const d=JSON.parse(localStorage.getItem('love-mine'));return good(d.p)?d:null}catch{return null}};
 const spread=t=>KS.flatMap((k,i)=>Array(t[i]).fill(k));
@@ -531,7 +532,7 @@ function card3(c,story,p=99){const d=duo(),{A,B}=d,W=1080,H=story?1920:1350,a=L[
   // the text block takes the space it needs; it shrinks before it can overflow
   const sc=(z,draw)=>{let y=y1+(story?84:62);for(const[hd,ls]of d.rows){c.fillStyle=a.sun;if(draw)fit(c,hd,64,y,z*1.2,950,1);y+=z*1.62;c.fillStyle=CREAM;for(const l of ls){c.font=`500 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;const ws=cut(l);let line='',out=[];for(const w of ws){if(line&&!/^[\sๆ”’,.!?:)]+$/.test(w)&&c.measureText(line+w).width>950){out.push(line);line=w.trimStart()}else line+=w}out.push(line);out.forEach((o,i)=>{if(draw)c.fillText(o.trim(),64,y+i*z*1.4)});y+=out.length*z*1.4+z*.22}y+=z*.95}return y};
   let z=story?44:40;while(sc(z)>H-(story?230:46)&&z>22)z--;sc(z,1);
-  c.globalAlpha=1;c.textAlign='right';c.fillStyle=CREAM;c.font='500 22px Anuphan,sans-serif';c.fillText('sommon.cloud/lovelangquizthai',W-40,H-(story?200:22))}
+  c.globalAlpha=1;c.textAlign='right';c.fillStyle=CREAM;c.font='500 22px Anuphan,sans-serif';c.fillText(page().slice(8,-1),W-40,H-(story?200:22))}
 function pairView(play){const x=u(),has=!!S.peer;$('pno').hidden=has;$('pyes').hidden=!has;$('see').hidden=!has;if(!has)return;const d=duo(),pn=nt(S.peer.n,'R');
   $('see').textContent=tidy(x.see(pn));$('ptitle').textContent=d.title;$('pback').textContent=tidy(x.pb(pn));
   $('ptext').innerHTML=d.rows.map(()=>'<div><h3></h3><p></p><p></p></div>').join('');d.rows.forEach(([h,l],i)=>{const e=$('ptext').children[i].children;e[0].textContent=h;e[1].textContent=l[0];e[2].textContent=l[1]});
@@ -683,7 +684,7 @@ $('again').addEventListener('click',()=>{revs=[];S={...S,step:-1,mid:false,ans:[
 const jump=e=>e.scrollIntoView({behavior:calm?'auto':'smooth'});
 $('what').addEventListener('click',()=>{jump($('about'));$('abh').focus({preventScroll:true})});$('up').addEventListener('click',()=>{jump($('play'));$('name').focus({preventScroll:true})});
 $('motion').addEventListener('click',()=>{calm=!calm;mo=calm?'0':'1';try{localStorage.setItem('love-motion',mo)}catch{}$('motion').textContent=calm?u().mon:u().moff;dirty=true;live.motes=[];$$('canvas[data-k]').forEach(e=>delete e.dataset.done)});
-$('lang').addEventListener('click',()=>{S.lang=en()?'th':'en';try{localStorage.setItem('love-lang',S.lang)}catch{}try{if(!S.peer)history.replaceState(null,'',en()?'#en':'#th')}catch{}revs=[];$('reveal').hidden=$('reveal3').hidden=true;words();view(0,1)});
+$('lang').addEventListener('click',()=>{S.lang=en()?'th':'en';try{localStorage.setItem('love-lang',S.lang)}catch{}try{if(site)history.replaceState(null,'',HOME[S.lang]+(S.peer?location.hash:''));else if(!S.peer)history.replaceState(null,'',en()?'#en':'#th')}catch{}revs=[];$('reveal').hidden=$('reveal3').hidden=true;words();view(0,1)});
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair-')){invite(location.hash);view();return}const h=location.hash.slice(1);if((h==='en'||h==='th')&&h!==S.lang){S.lang=h;words();view(0,1)}});
 ['post','story'].forEach(f=>$('f-'+f).addEventListener('click',()=>{S.fmt=f;revs=[];['post','story'].forEach(g=>$('f-'+g).setAttribute('aria-pressed',f===g));drawCards(false)}));
 $('replay').addEventListener('click',()=>{$('cards').scrollTo({left:0,behavior:calm?'auto':'smooth'});jump($('head'));drawCards(true)});
@@ -695,7 +696,7 @@ $$('.sv').forEach(b=>b.addEventListener('click',async()=>{const n=+b.dataset.n,p
     else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files}))await navigator.share({files});
     else for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);await new Promise(r=>setTimeout(r,350))}
     hint(x.saved)}catch(e){hint(e?.name==='AbortError'?x.hint:x.nosave)}}));
-$('copy').addEventListener('click',async()=>{const x=u(),f=facts(),t=x.cap(who(),flower(f.o),sh(f.o[0]),join(f.gt.map(sh)))+'\n'+(location.hostname.endsWith('sommon.cloud')?`https://sommon.cloud/lovelangquizthai/${en()?'#en':''}\n`:'')+x.tag;
+$('copy').addEventListener('click',async()=>{const x=u(),f=facts(),t=x.cap(who(),flower(f.o),sh(f.o[0]),join(f.gt.map(sh)))+'\n'+(site?page()+'\n':'')+x.tag;
   try{await navigator.clipboard.writeText(t);hint(x.copied)}catch{hint(t)}});
 // couple mode controls
 async function sendLink(){const x=u(),url=toLink(pack(facts())),text=x.invt(S.name&&!en()?nt(S.name).trimStart():S.name),h=t=>$('hint2').textContent=t;
@@ -715,9 +716,9 @@ const ro=new ResizeObserver(()=>{dirty=true});ro.observe($('sheet'));io.observe(
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({...S,typed:$('name').value}));
-const boot=d=>{try{const l=localStorage.getItem('love-lang');if(l==='en'||l==='th')S.lang=l}catch{}
+const boot=d=>{if(site)S.lang=location.pathname.startsWith('/lovelangquizthai')?'th':'en';else try{const l=localStorage.getItem('love-lang');if(l==='en'||l==='th')S.lang=l}catch{}
   if(d&&d.v>=2&&Array.isArray(d.ans)){const{typed,...x}=d;S={...S,...x,v:3};if(S.step>10)S.mid=true;if(S.peer&&!good(S.peer))S.peer=null;if(S.me&&!good(S.me))S.me=null;$('name').value=typed||'';if(S.sex)$('s'+S.sex).checked=true}
-  const h=location.hash.slice(1);if(h==='en'||h==='th')S.lang=h;else{const l=invite(location.hash);try{if(l&&!localStorage.getItem('love-lang'))S.lang=l}catch{S.lang=l||S.lang}}words();view();requestAnimationFrame(tick)};
+  const h=location.hash.slice(1);if(h==='en'||h==='th'){S.lang=h;if(site)try{history.replaceState(null,'',HOME[h])}catch{}}else{const l=invite(location.hash);if(!site)try{if(l&&!localStorage.getItem('love-lang'))S.lang=l}catch{S.lang=l||S.lang}}words();view();requestAnimationFrame(tick)};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 const show=()=>$$('.sv').forEach(b=>b.hidden=false);
 if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;if(d)show()}).catch(()=>{});
