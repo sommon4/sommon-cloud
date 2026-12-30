@@ -66,7 +66,7 @@ fieldset input:checked+span{background:var(--cream);color:var(--near)}fieldset i
     <fieldset><legend data-t="set">เลือกชุดคำถาม</legend><div class="pair">
       <label for="sF"><input type="radio" name="sex" id="sF" value="F" required><span data-t="F">ผู้หญิง</span></label>
       <label for="sM"><input type="radio" name="sex" id="sM" value="M"><span data-t="M">ผู้ชาย</span></label></div></fieldset>
-    <div class="row"><button class="go" data-t="go">เริ่มปลูกดอกไม้</button><button type="button" id="last" hidden></button><button type="button" id="have" data-t="ent" hidden></button><button type="button" id="what" data-t="what">ภาษารักคืออะไร</button></div>
+    <div class="row"><button class="go" data-t="go">เริ่มปลูกดอกไม้</button><button type="button" id="last" hidden></button><button type="button" id="have" data-t="ent" hidden></button><button type="button" id="codes" data-t="c2"></button><button type="button" id="what" data-t="what">ภาษารักคืออะไร</button></div>
     <p class="small" data-t="priv">เราไม่เก็บชื่อและคำตอบของคุณ</p>
   </form>
   <div class="panel" id="quiz" hidden>
@@ -131,6 +131,9 @@ footer{font-size:14.5px;border-top:2px solid var(--ink);padding-top:18px;max-wid
 <style>
 #pair{padding-block:clamp(40px,6vw,72px)}
 .duo{display:grid;gap:24px;align-items:center}.duo>div{display:grid;gap:14px;justify-items:start}#duoart{width:100%;max-width:360px;aspect-ratio:1/1;margin:auto}
+#codebox{border:2px solid var(--ink);border-radius:22px;padding:18px 20px;margin-bottom:clamp(28px,5vw,48px);display:grid;gap:8px}#cplab{font-weight:600}
+#mycode{font-size:clamp(20px,5.6vw,30px);font-weight:600;letter-spacing:.02em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;flex:1 1 220px}
+#pform{display:grid;gap:10px;width:100%;justify-items:start}#pform label{width:100%}.code{min-height:52px;width:100%;border:2px solid var(--ink);border-radius:14px;background:var(--cream);color:#2b0a16;padding:8px 14px;font-weight:600}dialog .code{border:0}
 #pyes{display:grid;gap:26px}#pyes .duo{align-items:start}#ptext{display:grid;gap:18px}#ptext p{margin-top:4px}
 .pic{width:100%;max-width:480px}.pic .shot{width:100%}
 #wings{display:grid;gap:28px}.wing{display:grid;gap:8px}.wh{display:grid;grid-template-columns:1fr 1fr;gap:88px}.wh b:first-child{text-align:end}
@@ -142,8 +145,10 @@ dialog form{display:grid;gap:12px}#ename{min-height:48px;border:0;border-radius:
 @media(min-width:860px){.duo{grid-template-columns:1fr 1fr;gap:56px}#wings{grid-template-columns:1fr 1fr;gap:56px}}
 </style>
   <div class="wrap" id="pair">
+    <div id="codebox"><p id="cplab"></p><div class="row"><output id="mycode"></output><button type="button" class="go" id="cpcode" data-t="cp"></button></div><p class="small" data-t="chow"></p></div>
     <div id="pno" class="duo"><canvas id="duoart" data-k="D" aria-hidden="true"></canvas><div><h2 id="ph" tabindex="-1" data-t="pair"></h2><p data-t="pd"></p>
-      <div class="row"><button type="button" class="go" id="inv" data-t="inv"></button><button type="button" id="ent" data-t="ent"></button></div><p class="small" data-t="pp"></p></div></div>
+      <form id="pform"><label for="pcode"><span data-t="cther"></span><input id="pcode" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="May-7K3M-9QX2"></label><p class="small" id="perr" role="alert"></p><button class="go" data-t="cgo"></button></form>
+      <p class="small" data-t="cor"></p><div class="row"><button type="button" id="inv" data-t="inv"></button><button type="button" id="ent" data-t="ent"></button></div><p class="small" data-t="pp"></p></div></div>
     <div id="pyes" hidden><h2 id="ptitle"></h2>
       <div class="duo"><div class="pic"><div class="shot"><img id="card3" alt=""><canvas id="reveal3" aria-hidden="true" hidden></canvas></div>
         <div class="row"><button type="button" class="go sv" data-n="3" data-t="ps" hidden></button><button type="button" id="prep" data-t="pr"></button></div></div>
@@ -151,6 +156,10 @@ dialog form{display:grid;gap:12px}#ename{min-height:48px;border:0;border-radius:
       <div id="wings"></div></div>
     <p class="small" id="hint2" aria-live="polite" style="overflow-wrap:anywhere;margin-top:12px;font-weight:600"></p>
   </div>
+  <dialog id="two" class="dark" aria-labelledby="twoh"><form id="tform"><h2 id="twoh" style="font-size:24px" data-t="c2h"></h2><p class="small" data-t="c2p"></p>
+    <label for="t1"><span data-t="c2a"></span><input id="t1" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="May-7K3M-9QX2"></label>
+    <label for="t2"><span data-t="c2b"></span><input id="t2" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ploy-4D8R-T2WZ"></label>
+    <p class="small" id="terr" role="alert"></p><div class="row"><button class="go" data-t="cgo"></button><button type="button" id="tcancel" data-t="ec"></button></div></form></dialog>
   <dialog id="enter" class="dark" aria-labelledby="eh"><form id="eform"><h2 id="eh" style="font-size:24px"></h2><p class="small" data-t="ep"></p>
     <label for="ename"><span data-t="en"></span><input id="ename" maxlength="18" autocomplete="off"></label>
     <div><div class="er small"><span></span><b data-t="ew"></b><b data-t="eg"></b></div><div id="erows"></div></div>
@@ -362,7 +371,7 @@ en:{
  bh:'Scores for both flowers',bp:'The thick bar and large number show the love you want. The thin bar and small number show the love you give.',t1:'Your top language was a tie, so the tie-breaker decided it. ',t2:'Your second language was a tie, so we used the one you chose last. ',
  again:'Play again',foot:'This quiz is for fun and conversation. It is not a psychological test. All questions are original. The women’s and men’s sets use different situations but the same scoring. A score of 0% does not mean that you don’t want that kind of love.',
  r2:'The love I want',g2:'The love I give',tip:'To make me feel loved, try this',cap:(w,f,a,b)=>`${w}: ${f}\nLove me with ${a}. I show love with ${b}.\nWhich flower are you?`,tag:'#LoveLanguageFlower'}};
-const PU={th:{pair:'คู่ดอกไม้',pd:'ชวนอีกคนมาตอบคำถามชุดเดียวกัน แล้วดูว่ารักที่คุณให้ ตรงกับรักที่เขาอยากได้ไหม ใช้ได้ทั้งแฟน เพื่อน และคนในครอบครัว',inv:'ส่งลิงก์ชวน',ent:'ใส่คะแนนจากการ์ด',pp:'ลิงก์มีชื่อและคะแนนรวมของคุณ แต่ไม่มีคำตอบรายข้อ ใครมีลิงก์ก็ดูคะแนนรวมได้',
+const PU={th:{pair:'คู่ดอกไม้',pd:'ชวนอีกคนมาตอบคำถามชุดเดียวกัน แล้วดูว่ารักที่คุณให้ ตรงกับรักที่เขาอยากได้ไหม ใช้ได้ทั้งแฟน เพื่อน และคนในครอบครัว',inv:'ส่งลิงก์ชวน',ent:'ใส่คะแนนจากการ์ด',pp:'ลิงก์และรหัสมีชื่อและคะแนนรวมของคุณ แต่ไม่มีคำตอบรายข้อ ใครได้ไปก็ดูคะแนนรวมได้',
  invt:n=>`${n||'เรา'}ชวนมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วดูว่ารักที่เราให้ตรงกับที่อีกคนอยากได้ไหม`,sent:'คัดลอกลิงก์แล้ว วางในแชตได้เลย',
  invited:n=>`${n||'มีคน'}ชวนคุณมาปลูกดอกไม้คู่กัน ตอบ 20 ข้อ แล้วจะได้ภาพดอกไม้ของคุณและภาพคู่`,last:n=>n?`ใช้ผลล่าสุดของ${n}`:'ใช้ผลล่าสุด',self:'นี่คือลิงก์ของคุณเอง ส่งให้อีกคนได้เลย',bad:'ลิงก์นี้ไม่ครบ ลองขอให้อีกคนส่งใหม่ หรือเล่นคนเดียวก่อนก็ได้',
  see:n=>`ดูคู่ดอกไม้กับ${n}`,ph2:(a,b)=>`คู่ดอกไม้ของ${a}และ${b}`,pm:'จุดที่ตรงกันพอดี',pg:'จุดที่อาจพลาดกัน',pt:'อาทิตย์นี้ลองทำดู',ps:'บันทึกภาพคู่',pb:n=>`ส่งผลของฉันให้${n}`,px:'เปลี่ยนอีกคน',pr:'ดูดอกไม้คู่บานอีกครั้ง',L:'ดอกซ้าย',R:'ดอกขวา',
@@ -371,7 +380,7 @@ const PU={th:{pair:'คู่ดอกไม้',pd:'ชวนอีกคนม
  meet:(x,y,k,top)=>`${x}ชอบ${PU.th.v[k]} ตรงกับที่${y}อยากได้${top?'ที่สุด':''}`,none:(x,y)=>`สิ่งที่${x}ให้ ยังไม่ใช่สิ่งที่${y}เลือก ลองถามกันดู`,miss:(x,y,k)=>`เวลา${x}${PU.th.v[k]} นั่นคือการบอกรัก ${y}อาจไม่ทันสังเกต`,ok:(x,y)=>`${y}น่าจะรู้สึกได้ไม่ยากว่า${x}รัก`,
  t:{W:n=>`บอก${n}หนึ่งอย่างที่ชอบในตัวเขา`,T:n=>`ชวน${n}คุยกันครึ่งชั่วโมง ไม่เล่นมือถือ`,G:n=>`หาของเล็ก ๆ ที่${n}เคยพูดถึงมาฝาก`,A:n=>`ช่วย${n}ทำเรื่องที่ค้างอยู่หนึ่งเรื่อง`,P:n=>`ถาม${n}ว่าอยากได้กอดไหม แล้วกอดนาน ๆ`},
  eh:{me:'ใส่คะแนนของคุณ',peer:'ใส่คะแนนของอีกคน'},ep:'ดูตัวเลขจากการ์ดใบที่ 2 แต่ละช่องต้องรวมได้ 100%',en:'ชื่อ',ew:'อยากได้รับ',eg:'มอบให้',eo:'ดูผล',ec:'ยกเลิก',ee:'แต่ละช่องต้องรวมได้ 100%',sum:'รวม'},
-en:{pair:'Couple mode',pd:'Invite someone to answer the same quiz. Then see if the love you give is the love they want. It works for partners, friends and family.',inv:'Send an invite link',ent:'Enter scores from a card',pp:'The link holds your name and total scores, but not your single answers. Anyone with the link can see the totals.',
+en:{pair:'Couple mode',pd:'Invite someone to answer the same quiz. Then see if the love you give is the love they want. It works for partners, friends and family.',inv:'Send an invite link',ent:'Enter scores from a card',pp:'The link and the code hold your name and total scores, but not your single answers. Anyone who has them can see the totals.',
  invt:n=>`${n||'I'} invited you to grow a flower together. Answer 20 questions and see if the love we give is the love we each want.`,sent:'Link copied. Paste it into your chat.',
  invited:n=>`${n||'Someone'} invited you to grow a flower together. Answer 20 questions to get your own cards and one shared card.`,last:n=>n?`Use ${n}’s last result`:'Use my last result',self:'This is your own link. Send it to the other person.',bad:'This link is not complete. Ask for a new one, or play on your own first.',
  see:n=>`See your flowers with ${n}`,ph2:(a,b)=>`${a} and ${b}, in one garden`,pm:'Where you meet',pg:'Easy to miss',pt:'Try this week',ps:'Save the shared card',pb:n=>`Send my result to ${n}`,px:'Change the other person',pr:'Watch them bloom again',L:'Left flower',R:'Right flower',
@@ -382,8 +391,10 @@ en:{pair:'Couple mode',pd:'Invite someone to answer the same quiz. Then see if t
 for(const l in PU)Object.assign(U[l],PU[l]);
 U.th.priv='ชื่อและคำตอบอยู่ในเครื่องของคุณ ไม่ส่งมาที่เรา';U.en.priv='Your name and answers stay on your device.';
 U.th.mon='เปิดภาพเคลื่อนไหว';U.th.moff='หยุดภาพเคลื่อนไหว';U.en.mon='Play motion';U.en.moff='Pause motion';
+Object.assign(U.th,{cmy:'รหัสผลของคุณ',cof:n=>`รหัสผลของ${n}`,cp:'คัดลอกรหัส',cpd:'คัดลอกแล้ว',cpx:'แตะค้างเพื่อคัดลอก',chow:'ส่งรหัสนี้ให้อีกคน แล้วให้เขาวางในหน้าผลของตัวเอง ก็จะได้ภาพคู่ดอกไม้ทันที',cther:'วางรหัสของอีกคน',cgo:'ดูคู่ดอกไม้',cor:'ถ้าอีกคนยังไม่มีรหัส ส่งลิงก์ชวนให้เขาเล่นก่อนได้เลย',cbad:'อ่านรหัสนี้ไม่ได้ ลองคัดลอกใหม่ทั้งบรรทัด',c2:'มีรหัส 2 คนแล้ว',c2h:'รวมผลจาก 2 รหัส',c2p:'วางรหัสของทั้งสองคน ไม่ต้องทำแบบทดสอบใหม่',c2a:'รหัสคนที่ 1',c2b:'รหัสคนที่ 2',cbad1:'อ่านรหัสคนที่ 1 ไม่ได้ ลองคัดลอกใหม่ทั้งบรรทัด',cbad2:'อ่านรหัสคนที่ 2 ไม่ได้ ลองคัดลอกใหม่ทั้งบรรทัด',cc:'รหัส'});
+Object.assign(U.en,{cmy:'Your result code',cof:n=>`${n}’s result code`,cp:'Copy code',cpd:'Copied',cpx:'Press and hold to copy',chow:'Send this code to the other person. They paste it on their own result page and get the shared card at once.',cther:'Paste the other person’s code',cgo:'Show our flowers',cor:'If they don’t have a code yet, send an invite link so they can take the quiz first.',cbad:'We can’t read this code. Copy the whole line and try again.',c2:'I have 2 codes',c2h:'Combine two results',c2p:'Paste both codes. Nobody needs to take the quiz again.',c2a:'First person’s code',c2b:'Second person’s code',cbad1:'We can’t read the first code. Copy the whole line and try again.',cbad2:'We can’t read the second code. Copy the whole line and try again.',cc:'Code'});
 
-let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post',peer:null,me:null}, dl=null, blobs=[];
+let S={v:3,lang:'th',step:-1,mid:false,sex:'',name:'',ans:[],tb:null,fmt:'post',peer:null,me:null,guest:false}, dl=null, blobs=[];
 // Each language has its own address on sommon.cloud
 const HOME={th:'/lovelangquizthai/',en:'/lovelangquiz/'},site=/(^|\.)sommon\.cloud$/.test(location.hostname),page=()=>'https://sommon.cloud'+HOME[S.lang];
 const en=()=>S.lang==='en', u=()=>U[S.lang], tx=(k,f)=>(en()?E:L)[k][f], sh=k=>(en()?SHE:SH)[k];
@@ -497,7 +508,7 @@ function card2(c,story){const f=facts(),{o,g,s,v}=f,W=1080,H=story?1920:1350,A=L
   block(h1,h2,Bb,Bi,u().g2,f.gt,f.gt.length<2?D[g[0]].g:en()?`When I love someone, I ${join(f.gt.map(k=>GIVEE[k].replace('your','my').replace('you feel','I feel')))}.`:'เวลารักใคร ฉันมักจะ'+join(f.gt.map(k=>GIVE[k])),f.rb,f.db,f.seed+'g',g,v,128);
   c.fillStyle=A.near;c.fillRect(0,h2,W,H);c.fillStyle=CREAM;c.textAlign='left';let y=h2+(story?100:72);fit(c,u().tip,64,y,44,950,1);
   D[o[0]].t.forEach((t,i)=>{y+=story?96:74;c.save();c.translate(92,y+12);leaf(c,o[0],o[0]==='P'?42:50,3+i);c.restore();c.fillStyle=CREAM;c.font=`500 34px Anuphan,"Noto Sans Thai",sans-serif`;let z=34;while(c.measureText(t).width>870&&z>22)c.font=`500 ${--z}px Anuphan,"Noto Sans Thai",sans-serif`;c.fillText(t,140,y)});
-  c.globalAlpha=.8;c.font='500 24px Anuphan,sans-serif';c.fillText(page().slice(8,-1),64,h2+(story?480:372));c.globalAlpha=1}
+  c.globalAlpha=.85;fit(c,page().slice(8,-1)+'  ·  '+u().cc+' '+toCode(pack(f)),64,h2+(story?480:372),24,950);c.globalAlpha=1}
 
 /* ---------- couple mode ---------- */
 // A person is packed as: name, totals wanted and given, and the order of languages. Never single answers.
@@ -505,6 +516,15 @@ const pack=f=>({n:S.name,w:KS.map(k=>f.s[k]),g:KS.map(k=>f.v[k]),o:f.o.join(''),
 const good=p=>{try{const od=(o,t)=>[...o].sort().join('')==='AGPTW'&&[...o].every((k,i)=>!i||t[KS.indexOf(o[i-1])]>=t[KS.indexOf(k)]),ok=t=>t.length===5&&t.every(x=>Number.isInteger(x)&&x>=0&&x<=6)&&t.reduce((a,b)=>a+b)===10;return typeof p.n==='string'&&p.n.length<=18&&ok(p.w)&&ok(p.g)&&od(p.o,p.w)&&od(p.q,p.g)}catch{return false}};
 const toLink=p=>page()+'#pair-'+(en()?'e':'t')+btoa(String.fromCharCode(...new TextEncoder().encode(p.w.join('')+p.g.join('')+p.o+p.q+p.n))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'z';
 function fromHash(h){const m=/^#pair-([et])([\w-]+)z$/.exec(h);if(!m)return null;try{const t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));const p={n:t.slice(20).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim(),w:[...t.slice(0,5)].map(Number),g:[...t.slice(5,10)].map(Number),o:t.slice(10,15),q:t.slice(15,20)};return good(p)?{p,l:m[1]==='e'?'en':'th'}:null}catch{return null}}
+// Short code: totals and order only, 8 signs with a check, and the name in front: Name-7K3M-9QX2
+const AZ='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const permNo=o=>{let a=[...KS],n=0;for(const k of o){const i=a.indexOf(k);n=n*a.length+i;a.splice(i,1)}return n},permOf=n=>{const d=[];for(let b=1;b<=5;b++){d.unshift(n%b);n=Math.floor(n/b)}const a=[...KS];return d.map(i=>a.splice(i,1)[0]).join('')};
+const half=(t,o)=>t.slice(0,4).reduce((x,y)=>x*7+y,0)*120+permNo(o),unhalf=n=>{const o=permOf(n%120);let q=Math.floor(n/120);const t=[];for(let i=0;i<4;i++){t.unshift(q%7);q=Math.floor(q/7)}t.push(10-t.reduce((a,b)=>a+b));return[t,o]};
+function toCode(p){const b=half(p.w,p.o)*288120+half(p.g,p.q);let n=b*13+(b%997+5)%13,c='';for(let i=0;i<8;i++){c=AZ[n%32]+c;n=Math.floor(n/32)}return(p.n?p.n+'-':'')+c.slice(0,4)+'-'+c.slice(4)}
+// Reads a code, or a whole message or invite link that holds one
+function fromCode(t){t=t.trim();const h=/#pair-[\w-]+/.exec(t);if(h)return fromHash(h[0])?.p||null;
+  for(const line of t.split(/\n/).reverse()){const m=/^(.*?)[-–—\s]*([0-9a-z]{4})[-–—\s]?([0-9a-z]{4})\s*$/i.exec(line);if(!m)continue;let n=0,bad=0;for(const x of(m[2]+m[3]).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1')){const i=AZ.indexOf(x);if(i<0)bad=1;n=n*32+i}
+    const b=Math.floor(n/13);if(bad||n%13!==(b%997+5)%13||b>=288120**2)continue;const[w,o]=unhalf(Math.floor(b/288120)),[g,q]=unhalf(b%288120),p={n:m[1].split(/[:：]/).pop().replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim().slice(0,18),w,g,o,q};if(good(p))return p}return null}
 const mine=()=>{try{const d=JSON.parse(localStorage.getItem('love-mine'));return good(d.p)?d:null}catch{return null}};
 const spread=t=>KS.flatMap((k,i)=>Array(t[i]).fill(k));
 function open1(p){const s={},v={};KS.forEach((k,i)=>{s[k]=p.w[i];v[k]=p.g[i]});return make(p.n,s,v,[...p.o],[...p.q],spread(p.w),spread(p.g))}
@@ -533,7 +553,7 @@ function card3(c,story,p=99){const d=duo(),{A,B}=d,W=1080,H=story?1920:1350,a=L[
   const sc=(z,draw)=>{let y=y1+(story?84:62);for(const[hd,ls]of d.rows){c.fillStyle=a.sun;if(draw)fit(c,hd,64,y,z*1.2,950,1);y+=z*1.62;c.fillStyle=CREAM;for(const l of ls){c.font=`500 ${z}px Anuphan,"Noto Sans Thai",sans-serif`;const ws=cut(l);let line='',out=[];for(const w of ws){if(line&&!/^[\sๆ”’,.!?:)]+$/.test(w)&&c.measureText(line+w).width>950){out.push(line);line=w.trimStart()}else line+=w}out.push(line);out.forEach((o,i)=>{if(draw)c.fillText(o.trim(),64,y+i*z*1.4)});y+=out.length*z*1.4+z*.22}y+=z*.95}return y};
   let z=story?44:40;while(sc(z)>H-(story?230:46)&&z>22)z--;sc(z,1);
   c.globalAlpha=1;c.textAlign='right';c.fillStyle=CREAM;c.font='500 22px Anuphan,sans-serif';c.fillText(page().slice(8,-1),W-40,H-(story?200:22))}
-function pairView(play){const x=u(),has=!!S.peer;$('pno').hidden=has;$('pyes').hidden=!has;$('see').hidden=!has;if(!has)return;const d=duo(),pn=nt(S.peer.n,'R');
+function pairView(play){const x=u(),has=!!S.peer;$('mycode').textContent=toCode(pack(facts()));$('cplab').textContent=S.guest?tidy(x.cof(nt(S.name,'L'))):x.cmy;$('pno').hidden=has;$('pyes').hidden=!has;$('see').hidden=!has;if(!has)return;const d=duo(),pn=nt(S.peer.n,'R');
   $('see').textContent=tidy(x.see(pn));$('ptitle').textContent=d.title;$('pback').textContent=tidy(x.pb(pn));
   $('ptext').innerHTML=d.rows.map(()=>'<div><h3></h3><p></p><p></p></div>').join('');d.rows.forEach(([h,l],i)=>{const e=$('ptext').children[i].children;e[0].textContent=h;e[1].textContent=l[0];e[2].textContent=l[1]});
   $('card3').alt=d.title+'. '+d.rows.map(([h,l])=>h+': '+l.join(' ')).join(' ');
@@ -660,7 +680,7 @@ function result(focus,stay){const x=u(),f=facts(),{s,v,o,g}=f,m=o[0],n=g[0],y=S.
   $('card').alt=`${flower(o)}. `+o.map(k=>`${tx(k,'n')} ${s[k]*10}%`).join(', ');$('card2').alt=`${x.r2}: ${C2[S.lang][m].r} ${x.g2}: ${C2[S.lang][n].g} ${x.tip}: ${C2[S.lang][m].t.join(', ')}`;
   const same=f.gt.includes(m);
   const tiles=[tx(m,'feel'),y?(en()?DEEPE:DEEP)[y][m]:'',x.you((en()?GIVEE:GIVE)[n])+(same?x.same:x.diff(sh(m))),tx(m,'ask'),tx(m,'care'),same?x.qs:x.qd].map((t,i)=>[x.s[i],t]).filter(t=>t[1]);$('three').innerHTML=tiles.map(()=>'<div><h3></h3><p></p></div>').join('');tiles.forEach((t,i)=>{const d=$('three').children[i];d.children[0].textContent=t[0];d.children[1].textContent=t[1]});
-  try{localStorage.setItem('love-mine',JSON.stringify({p:pack(f),sex:S.sex}))}catch{}pairView();
+  if(!S.guest)try{localStorage.setItem('love-mine',JSON.stringify({p:pack(f),sex:S.sex}))}catch{}pairView();
   $('bars').innerHTML=o.map(k=>`<div class="bar"><canvas width="88" height="88" data-l="${k}"></canvas><div><span></span><i style="width:${s[k]*10}%;background:${L[k].c}"></i><i class="g" style="width:${v[k]*10}%;background:${L[k].c}"></i></div><b>${s[k]*10}%<small>${v[k]*10}%</small></b></div>`).join('');
   $$('#bars .bar').forEach((e,i)=>{e.querySelector('span').textContent=tx(o[i],'n');const c=e.querySelector('canvas').getContext('2d');c.translate(44,84);petal(c,o[i],78,3)});
   $('tie').textContent=(S.tb?x.t1:'')+(s[o[1]]===s[o[2]]?x.t2:'');
@@ -673,14 +693,14 @@ function fly(k,b){if(calm||!b.animate)return 0;const r=b.getBoundingClientRect()
   const g=S.step<10||S.step===20?[geo.x,geo.y]:[geo.x2,geo.y2],x0=r.left+40,y0=r.top+r.height/2-27,x1=sc.left+g[0]-27,y1=sc.top+g[1]-27,xm=(x0+x1)/2+60,ym=Math.min(y0,y1)-10;
   cv.animate([{transform:`translate(${x0}px,${y0}px) rotate(0) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-24}px) rotate(20deg) scale(1)`,opacity:1,offset:.2},{transform:`translate(${xm}px,${ym+(y0-y1)*.25}px) rotate(200deg) scale(.95)`,offset:.65},{transform:`translate(${x1}px,${y1}px) rotate(360deg) scale(.35)`,opacity:.9}],{duration:620,easing:'ease-in-out'}).onfinish=()=>cv.remove();setTimeout(()=>cv.remove(),900);return 520}
 
-$('intro').addEventListener('submit',e=>{e.preventDefault();S.name=$('name').value.trim();S.sex=document.querySelector('[name=sex]:checked').value;S.step=0;S.mid=false;S.ans=[];S.tb=null;S.me=null;note='';live.a=mk();live.b=mk();live.motes=[];view(1)});
+$('intro').addEventListener('submit',e=>{e.preventDefault();S.name=$('name').value.trim();S.sex=document.querySelector('[name=sex]:checked').value;S.step=0;S.mid=false;S.ans=[];S.tb=null;S.me=null;S.guest=false;note='';live.a=mk();live.b=mk();live.motes=[];view(1)});
 let busy=false;
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k,w=fly(k,b);b.classList.add('hit');live.hold=performance.now()+w;
   const next=()=>{busy=false;if(S.step===20)S.tb=k;else S.ans[S.step]=k;S.step++;view(1);if(S.step===10&&!S.mid)setTimeout(pollinate,1100)};
   if(w){busy=true;const last=S.step>=19;setTimeout(next,last?700:240)}else next()});
 $('midb').addEventListener('click',()=>{S.mid=true;view(1)});
 $$('.back').forEach(b=>b.addEventListener('click',()=>{if(busy)return;S.tb=null;if(S.step<=10)S.mid=false;S.step--;S.ans.length=Math.max(0,S.step);view(1)}));
-$('again').addEventListener('click',()=>{revs=[];S={...S,step:-1,mid:false,ans:[],tb:null,me:null};note='';view()});
+$('again').addEventListener('click',()=>{revs=[];S={...S,step:-1,mid:false,ans:[],tb:null,me:null,guest:false};note='';view()});
 const jump=e=>e.scrollIntoView({behavior:calm?'auto':'smooth'});
 $('what').addEventListener('click',()=>{jump($('about'));$('abh').focus({preventScroll:true})});$('up').addEventListener('click',()=>{jump($('play'));$('name').focus({preventScroll:true})});
 $('motion').addEventListener('click',()=>{calm=!calm;mo=calm?'0':'1';try{localStorage.setItem('love-motion',mo)}catch{}$('motion').textContent=calm?u().mon:u().moff;dirty=true;live.motes=[];$$('canvas[data-k]').forEach(e=>delete e.dataset.done)});
@@ -698,6 +718,14 @@ $$('.sv').forEach(b=>b.addEventListener('click',async()=>{const n=+b.dataset.n,p
     hint(x.saved)}catch(e){hint(e?.name==='AbortError'?x.hint:x.nosave)}}));
 $('copy').addEventListener('click',async()=>{const x=u(),f=facts(),t=x.cap(who(),flower(f.o),sh(f.o[0]),join(f.gt.map(sh)))+'\n'+(site?page()+'\n':'')+x.tag;
   try{await navigator.clipboard.writeText(t);hint(x.copied)}catch{hint(t)}});
+// codes: copy one, paste one, or paste two
+$('cpcode').addEventListener('click',async()=>{const b=$('cpcode'),t=$('mycode').textContent;try{await navigator.clipboard.writeText(t);b.textContent=u().cpd;setTimeout(()=>b.textContent=u().cp,1800)}catch{getSelection().selectAllChildren($('mycode'));b.textContent=u().cpx}});
+$('pform').addEventListener('submit',e=>{e.preventDefault();const p=fromCode($('pcode').value);if(!p){$('perr').textContent=u().cbad;return}$('perr').textContent='';$('pcode').value='';S.peer=p;pairView();$('ptitle').scrollIntoView({behavior:calm?'auto':'smooth'});drawCards(false).then(()=>bloomPair())});
+$('codes').addEventListener('click',()=>{const m=mine();$('terr').textContent='';$('t1').value=m?toCode(m.p):'';$('t2').value=S.peer?toCode(S.peer):'';$('two').showModal();(m?$('t2'):$('t1')).focus()});
+$('two').addEventListener('input',()=>$('terr').textContent='');$('pcode').addEventListener('input',()=>$('perr').textContent='');
+$('tcancel').addEventListener('click',()=>$('two').close());
+$('tform').addEventListener('submit',e=>{e.preventDefault();const a=fromCode($('t1').value),b=fromCode($('t2').value);if(!a||!b){$('terr').textContent=u()[a?'cbad2':'cbad1'];$(a?'t2':'t1').focus();return}
+  const m=mine(),own=m&&toCode(m.p)===toCode(a);$('two').close();S.guest=!own;S.me=a;S.name=a.n;S.sex=own?m.sex||'':'';S.peer=b;view(0);requestAnimationFrame(()=>{$('ptitle').scrollIntoView();bloomPair()})});
 // couple mode controls
 async function sendLink(){const x=u(),url=toLink(pack(facts())),text=x.invt(S.name&&!en()?nt(S.name).trimStart():S.name),h=t=>$('hint2').textContent=t;
   try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError')return}
@@ -705,13 +733,13 @@ async function sendLink(){const x=u(),url=toLink(pack(facts())),text=x.invt(S.na
 $('inv').addEventListener('click',sendLink);$('pback').addEventListener('click',sendLink);
 $('ent').addEventListener('click',()=>ask('peer'));$('have').addEventListener('click',()=>ask('me'));$('ecancel').addEventListener('click',()=>$('enter').close());
 $('px').addEventListener('click',()=>{S.peer=null;pairView();$('hint2').textContent='';$('ph').focus({preventScroll:true})});
-$('last').addEventListener('click',()=>{const d=mine();if(!d)return;S.me=d.p;S.sex=d.sex||'';S.name=d.p.n;view(1)});
+$('last').addEventListener('click',()=>{const d=mine();if(!d)return;S.guest=false;S.me=d.p;S.sex=d.sex||'';S.name=d.p.n;view(1)});
 $('erows').addEventListener('change',()=>{const[w,g]=read();$('esw').textContent=sum(w)*10+'%';$('esg').textContent=sum(g)*10+'%';$('eerr').textContent=''});
 $('eform').addEventListener('submit',e=>{e.preventDefault();const[w,g]=read(),od=t=>KS.slice().sort((a,b)=>t[KS.indexOf(b)]-t[KS.indexOf(a)]).join(''),p={n:$('ename').value.trim(),w,g,o:od(w),q:od(g)};if(!good(p)){$('eerr').textContent=u().ee;return}
-  $('enter').close();if(form==='me'){S.me=p;S.name=p.n;S.sex='';view(1)}else{S.peer=p;pairView();drawCards(false).then(()=>bloomPair())}});
+  $('enter').close();if(form==='me'){S.guest=false;S.me=p;S.name=p.n;S.sex='';view(1)}else{S.peer=p;pairView();drawCards(false).then(()=>bloomPair())}});
 function bloomPair(){if(calm||!S.peer)return;$('reveal3').hidden=false;revs=revs.filter(v=>v.fn!==card3);revs.push({t:performance.now(),cv:$('reveal3'),fn:card3})}
 $('prep').addEventListener('click',()=>{jump($('ptitle'));bloomPair()});$('see').addEventListener('click',()=>{jump($('pair'));setTimeout(bloomPair,350)});
-io.observe($('duoart'));document.body.append($('enter'));
+io.observe($('duoart'));document.body.append($('enter'),$('two'));
 const ro=new ResizeObserver(()=>{dirty=true});ro.observe($('sheet'));io.observe($('scene'));
 
 const hot=window.claude?.hot;
